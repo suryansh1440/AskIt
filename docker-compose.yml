@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: askit_postgres
+    environment:
+      POSTGRES_USER: askit
+      POSTGRES_PASSWORD: askit_secret
+      POSTGRES_DB: askit_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: askit_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  minio:
+    image: bitnami/minio:2024
+    container_name: askit_minio
+    environment:
+      MINIO_ROOT_USER: askit_minio
+      MINIO_ROOT_PASSWORD: askit_minio_secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/bitnami/minio/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  minio_data:

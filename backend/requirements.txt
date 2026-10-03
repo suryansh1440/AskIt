@@ -1,0 +1,16 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.8.2
+pydantic-settings==2.4.0
+pydantic[email]==2.8.2
+sqlalchemy==2.0.35
+# asyncpg 0.30+ has Python 3.13 wheels for Windows
+asyncpg==0.30.0
+alembic==1.13.2
+python-dotenv==1.0.1
+# psycopg2 alternative that works on Python 3.13 without C++ build tools
+psycopg[binary]==3.2.3
+# Auth
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.9
