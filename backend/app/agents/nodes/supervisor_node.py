@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 class SupervisorPlan(TypedDict):
-    query_type: Literal["simple", "aggregation", "trend", "comparison", "geo", "analysis"]
+    query_type: Literal["simple", "aggregation", "trend", "comparison", "geo", "analysis", "overview"]
     needs_analysis: bool
     needs_geo: bool
     clarification_needed: bool
@@ -27,15 +27,18 @@ QUERY TYPES:
 - "comparison": comparing two segments, cohorts, or periods
 - "geo": geographic breakdown involving countries, cities, or regions
 - "analysis": diagnostic, exploratory, or "why / what caused" questions
+- "overview": exploratory, schema, or metadata questions asking what data, tables, entities, or metrics exist in this database or dataset (e.g., "what data is stored here", "tell me about this database", "explain the schema", "what can I analyze")
 
 DECISION RULES:
-1. Set needs_analysis = true if the question asks "why", "compare", "drivers", "growth rate", "explain", "segment", or seeks diagnostic insight.
-2. Set needs_geo = true if the question specifically focuses on countries, cities, regions, or location distributions.
-3. Set clarification_needed = true ONLY if the question is completely ambiguous, vague, or nonsensical (e.g., "show me stuff", "xyz"). Otherwise set false and answer constructively.
+1. Set query_type = "overview" and needs_analysis = true if the user asks what the database/dataset is about, what tables/columns exist, what data is stored, or what they can analyze.
+2. Set needs_analysis = true if the question asks "why", "compare", "drivers", "growth rate", "explain", "segment", or seeks diagnostic or domain insight.
+3. Set needs_analysis = false for direct metric lookups, simple row counts, or basic filtering (e.g. "how many users", "what is total sales", "list top 5 items") where a fast direct answer is best.
+4. Set needs_geo = true if the question specifically focuses on countries, cities, regions, or location distributions.
+5. Set clarification_needed = true ONLY if the question is completely ambiguous, vague, or nonsensical (e.g., "show me stuff", "xyz"). Otherwise set false and answer constructively.
 
 Return ONLY a valid JSON object matching this schema:
 {
-  "query_type": "simple" | "aggregation" | "trend" | "comparison" | "geo" | "analysis",
+  "query_type": "simple" | "aggregation" | "trend" | "comparison" | "geo" | "analysis" | "overview",
   "needs_analysis": boolean,
   "needs_geo": boolean,
   "clarification_needed": boolean,
@@ -88,10 +91,13 @@ async def supervisor_node(state: dict) -> dict:
 
     except Exception as e:
         logger.warning(f"Supervisor planning fallback: {e}")
-        # Default fallback plan
+        is_overview = any(
+            w in question.lower()
+            for w in ["about this", "type of data", "what data", "schema", "tables", "stored in", "what kind of data"]
+        )
         fallback_plan: SupervisorPlan = {
-            "query_type": "aggregation",
-            "needs_analysis": "why" in question.lower() or "explain" in question.lower(),
+            "query_type": "overview" if is_overview else "aggregation",
+            "needs_analysis": True,
             "needs_geo": any(w in question.lower() for w in ["country", "city", "region", "location"]),
             "clarification_needed": False,
             "clarification_question": None,

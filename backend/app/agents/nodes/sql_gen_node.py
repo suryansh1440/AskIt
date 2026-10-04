@@ -61,8 +61,28 @@ async def sql_gen_node(state: dict) -> dict:
     schema_context = state.get("schema_context", "")
     question = state.get("question", "")
     dialect = state.get("dialect") or "duckdb"
+    plan = state.get("plan") or {}
+    allowed_tables = state.get("allowed_tables") or []
 
     await emit_progress(job_id, "sql_gen", f"Synthesizing {dialect.upper()} SQL query...")
+
+    # Fast deterministic inventory query for multi-table database overview questions
+    if plan.get("query_type") == "overview" and allowed_tables and len(allowed_tables) > 1:
+        quote = "`" if dialect == "mysql" else '"'
+        parts = [f"SELECT '{t}' AS table_name, COUNT(*) AS row_count FROM {quote}{t}{quote}" for t in allowed_tables[:25]]
+        inventory_sql = " UNION ALL ".join(parts) + " ORDER BY row_count DESC LIMIT 50"
+
+        await emit_progress(
+            job_id,
+            "sql_gen",
+            "Generated database table inventory query",
+            data={"sql": inventory_sql},
+        )
+        logger.info(f"Generated deterministic overview SQL for '{question}': {inventory_sql}")
+        return {
+            **state,
+            "generated_sql": inventory_sql,
+        }
 
     system_prompt = _build_system_prompt(dialect)
 

@@ -81,17 +81,20 @@ def route_after_sql_gen(state: QueryState) -> str:
 
 def route_after_execute(state: QueryState) -> str:
     """
-    After SQL execution, route to deep analysis if requested by supervisor,
-    otherwise proceed directly to visualization (or evidence if failed).
+    After SQL execution, route to analysis node for natural language narrative and insights.
+    If it's an overview query, always proceed to analysis since schema context is available.
     """
+    plan = state.get("plan") or {}
+    if plan.get("query_type") == "overview":
+        # Ensure error is cleared so analysis can proceed smoothly
+        if state.get("error"):
+            state["error"] = None
+        return "analysis"
+
     if state.get("error") or not state.get("result_rows"):
         return "evidence"
 
-    plan = state.get("plan") or {}
-    if plan.get("needs_analysis"):
-        return "analysis"
-
-    return "visualize"
+    return "analysis"
 
 
 def build_query_agent():
