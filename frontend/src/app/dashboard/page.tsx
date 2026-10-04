@@ -13,6 +13,7 @@ import { ConnectDatabaseModal } from "@/components/datasets/ConnectDatabaseModal
 import { DataSourceSchemaModal } from "@/components/datasets/DataSourceSchemaModal";
 import { DataSource, getDataSources, deleteDataSource } from "@/lib/sources";
 import { Navbar } from "@/components/layout/Navbar";
+import AskItLogo from "@/components/common/AskItLogo";
 import apiClient from "@/lib/apiClient";
 import {
   Database,
@@ -115,7 +116,7 @@ export default function DashboardPage() {
         .then((res) => {
           setRecentAnalyses(res.data || []);
         })
-        .catch(() => {})
+        .catch(() => { })
         .finally(() => setLoadingAnalyses(false));
     }
   }, [user, fetchDatasets, fetchDataSources]);
@@ -178,6 +179,10 @@ export default function DashboardPage() {
   // Metrics computation
   const totalDatasets = datasets.length;
   const readyDatasets = datasets.filter((d) => d.status === "ready").length;
+  const totalDatabases = dataSources.length;
+  const connectedDatabases = dataSources.filter((s) => s.status === "connected").length;
+  const totalDataSources = totalDatasets + totalDatabases;
+  const totalActiveSources = readyDatasets + connectedDatabases;
   const totalRows = datasets.reduce(
     (acc, curr) => acc + (curr.row_count || 0),
     0
@@ -209,8 +214,8 @@ export default function DashboardPage() {
     return (
       <main className="min-h-screen bg-[#f7f8f8] flex flex-col items-center justify-center text-[#5f6663]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#e7f7f1] text-[#10a37f] flex items-center justify-center font-bold text-sm">
-            A
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#cfe7da] shadow-2xs flex items-center justify-center bg-white">
+            <AskItLogo variant="icon" size={36} className="w-full h-full object-cover" />
           </div>
           <div className="flex items-center gap-2 text-xs text-[#5f6663]">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#10a37f]" />
@@ -227,11 +232,10 @@ export default function DashboardPage() {
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-5 duration-300">
           <div
-            className={`px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2.5 ${
-              toastMessage.type === "success"
-                ? "bg-white border-[#bfe7cf] text-[#18864b]"
-                : "bg-white border-[#fbd5d9] text-[#c63b43]"
-            }`}
+            className={`px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2.5 ${toastMessage.type === "success"
+              ? "bg-white border-[#bfe7cf] text-[#18864b]"
+              : "bg-white border-[#fbd5d9] text-[#c63b43]"
+              }`}
           >
             {toastMessage.type === "success" ? (
               <CheckCircle2 className="w-4 h-4 text-[#18864b] shrink-0" />
@@ -262,14 +266,14 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="p-4 rounded-xl bg-[#ffffff] border border-[#e6e8e7] shadow-xs">
             <span className="text-[11px] font-medium text-[#858c89] uppercase tracking-wider block">
-              Datasets
+              Data Sources
             </span>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl font-semibold text-[#17191c]">
-                {totalDatasets}
+                {totalDataSources}
               </span>
               <span className="text-xs text-[#18864b] font-medium">
-                {readyDatasets} ready
+                {totalActiveSources} ready
               </span>
             </div>
           </div>

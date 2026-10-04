@@ -24,18 +24,7 @@ export default function HeroSection() {
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-[#10a37f]/10 to-transparent blur-3xl pointer-events-none rounded-full" />
 
       <div className="relative max-w-6xl mx-auto flex flex-col items-center text-center">
-        {/* 2. Top Announcement Pill */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f1f3f2] border border-[#e6e8e7] text-[#5f6663] text-xs font-medium mb-8 shadow-2xs">
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10a37f] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10a37f]" />
-          </span>
-          <span className="font-semibold text-[#17191c]">AskIt 2.0</span>
-          <span className="text-[#858c89]">•</span>
-          <span>AI-Native Data Analytics Platform</span>
-        </div>
-
-        {/* 3. Main Headline */}
+        {/* 2. Main Headline */}
         <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-[#17191c] leading-[1.12] max-w-3xl">
           Turn complex data into{" "}
           <span className="text-[#10a37f] underline decoration-[#bfe7cf] decoration-wavy decoration-2 underline-offset-6">

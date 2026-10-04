@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import apiClient from "@/lib/apiClient";
 import { Navbar } from "@/components/layout/Navbar";
+import AskItLogo from "@/components/common/AskItLogo";
 import { Loader2, Database, Upload } from "lucide-react";
 import Link from "next/link";
 
@@ -49,9 +50,16 @@ export default function WorkspaceIndexPage() {
 
   if (isLoading || loading) {
     return (
-      <div className="min-h-screen bg-[#f7f8f8] flex flex-col items-center justify-center text-[#5f6663] gap-2">
-        <Loader2 className="w-5 h-5 animate-spin text-[#10a37f]" />
-        <span className="text-xs font-medium">Opening Workspace...</span>
+      <div className="min-h-screen bg-[#f7f8f8] flex flex-col items-center justify-center text-[#5f6663]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#cfe7da] shadow-2xs flex items-center justify-center bg-white">
+            <AskItLogo variant="icon" size={36} className="w-full h-full object-cover" />
+          </div>
+          <div className="flex items-center gap-2 text-xs text-[#5f6663]">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#10a37f]" />
+            <span className="font-medium">Opening Workspace...</span>
+          </div>
+        </div>
       </div>
     );
   }
