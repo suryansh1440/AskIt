@@ -32,3 +32,13 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True  # allows building from SQLAlchemy model instances
+
+
+class MessageResponse(BaseModel):
+    """Standard message response."""
+    message: str
+
+
+class ErrorResponse(BaseModel):
+    """Standard error response."""
+    detail: str

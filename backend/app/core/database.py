@@ -3,8 +3,7 @@ from sqlalchemy.orm import DeclarativeBase
 from app.config import settings
 
 # Create async engine — one shared engine for the whole app
-# echo=True logs every SQL statement in debug mode (useful during development)
-engine = create_async_engine(settings.DATABASE_URL, echo=settings.DEBUG)
+engine = create_async_engine(settings.DATABASE_URL, echo=False)
 
 # Session factory — creates a new session per request
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)

@@ -1,0 +1,9 @@
+transaction_id,customer_name,product_category,quantity,unit_price,revenue,date,region
+TXN-1001,Alice Smith,Electronics,2,499.99,999.98,2026-01-15,North
+TXN-1002,Bob Johnson,Furniture,1,250.00,250.00,2026-01-18,East
+TXN-1003,Charlie Lee,Office Supplies,10,15.50,155.00,2026-02-01,South
+TXN-1004,Diana Prince,Electronics,1,1200.00,1200.00,2026-02-14,West
+TXN-1005,Evan Wright,Furniture,4,85.00,340.00,2026-02-20,North
+TXN-1006,Fiona Gallagher,Office Supplies,25,4.20,105.00,2026-03-05,East
+TXN-1007,George Clark,Electronics,3,150.00,450.00,2026-03-12,West
+TXN-1008,Hannah Abbott,Furniture,2,310.00,620.00,2026-03-22,South

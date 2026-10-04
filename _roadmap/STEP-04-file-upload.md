@@ -1,11 +1,12 @@
-# STEP-04 — File Upload API + MinIO Storage
+# STEP-04 — File Upload API + MinIO Storage `[✅ COMPLETED]`
 
 ---
 
 ## ✅ Previous Progress
 - ✅ STEP-01: Project structure + Docker (Postgres, Redis, MinIO running)
 - ✅ STEP-02: Backend auth working (register, login, `/auth/me`)
-- ✅ STEP-03: Frontend login/register UI + JWT context working
+- ✅ STEP-03: Frontend login/register UI + Zustand auth working
+- ✅ STEP-04: File upload API + MinIO S3 storage + Dataset DB models & repository working
 
 ---
 

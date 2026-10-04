@@ -7,8 +7,12 @@ from app.config import settings
 from app.core.database import Base
 
 # Import ALL models here so their tables are included in autogenerate.
-# Add every new model file here as you create them in future steps.
 from app.models.user import User  # noqa: F401
+from app.models.dataset import Dataset  # noqa: F401
+from app.models.dataset_profile import DatasetProfile  # noqa: F401
+from app.models.semantic_layer import DatasetSemanticLayer  # noqa: F401
+from app.models.schema_embedding import SchemaEmbedding  # noqa: F401
+from app.models.conversation import Conversation, Message  # noqa: F401
 
 # Alembic Config object
 config = context.config

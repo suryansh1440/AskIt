@@ -29,8 +29,14 @@ class Settings(BaseSettings):
     JWT_SECRET: str = "change-this-in-production"
     JWT_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
+    # AI / LLM
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-4o-mini"
+    EMBEDDING_MODEL: str = "text-embedding-3-small"
+
     class Config:
         env_file = ".env"
+        extra = "allow"
 
 
 # Single shared instance — import this everywhere instead of re-reading env vars

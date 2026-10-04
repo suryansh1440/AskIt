@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -6,6 +7,7 @@ from app.core.database import get_db
 from app.services.auth_service import AuthService
 from app.schemas.auth import RegisterRequest, LoginRequest, UserResponse
 
+logger = logging.getLogger("askit.auth")
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
@@ -59,6 +61,7 @@ async def get_current_user_dep(
         service = AuthService(db)
         return await service.get_current_user(token)
     except ValueError as e:
+        logger.warning(f"Authentication failed: {e}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(e),
@@ -80,8 +83,10 @@ async def register(
         service = AuthService(db)
         user, token = await service.register(body.email, body.password, body.full_name)
         set_auth_cookie(response, token)
+        logger.info(f"User registered: {user.email}")
         return user
     except ValueError as e:
+        logger.warning(f"Registration failed for {body.email}: {e}")
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
@@ -99,8 +104,10 @@ async def login(
         service = AuthService(db)
         user, token = await service.login(body.email, body.password)
         set_auth_cookie(response, token)
+        logger.info(f"User logged in: {user.email}")
         return user
     except ValueError as e:
+        logger.warning(f"Login failed for {body.email}: {e}")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e))
 
 
@@ -115,3 +122,4 @@ async def logout(response: Response):
 async def me(user=Depends(get_current_user_dep)):
     """Return current user's profile. Validates HttpOnly cookie or Bearer token."""
     return user
+

@@ -20,6 +20,10 @@
 | `POST` | `/auth/login` | ❌ | Login + set session cookie | `200`, `401` |
 | `POST` | `/auth/logout` | ❌ | Clear session cookie | `200` |
 | `GET` | `/auth/me` | ✅ | Get profile of logged-in user | `200`, `401` |
+| `POST` | `/datasets/upload` | ✅ | Upload Excel/CSV dataset (max 100MB) | `201`, `400`, `413` |
+| `GET` | `/datasets` | ✅ | List current user datasets | `200`, `401` |
+| `GET` | `/datasets/{id}` | ✅ | Get dataset detail & presigned download URL | `200`, `404` |
+| `DELETE` | `/datasets/{id}` | ✅ | Delete dataset record & raw storage object | `200`, `404` |
 
 ---
 
@@ -106,6 +110,75 @@ Protected route. Validates the `access_token` cookie or Bearer token.
 
 // Error 401 Unauthorized (missing or expired session)
 { "detail": "Not authenticated. Provide a valid session cookie or Bearer token." }
+```
+
+---
+
+### 6. `POST /datasets/upload`
+Upload a `.xlsx`, `.xls`, or `.csv` file (multipart form data, max 100MB).
+
+```json
+// Form Data: file: <binary>
+// Response 201 Created
+{
+  "id": "9e9fef56-c887-4c7a-aa6d-4ccd67db7d25",
+  "name": "sales_data",
+  "original_filename": "sales_data.csv",
+  "file_type": "csv",
+  "size_bytes": 75,
+  "status": "uploaded",
+  "created_at": "2026-10-03T05:59:22.807843Z"
+}
+```
+
+---
+
+### 7. `GET /datasets`
+List all datasets owned by the logged-in user.
+
+```json
+// Response 200 OK
+[
+  {
+    "id": "9e9fef56-c887-4c7a-aa6d-4ccd67db7d25",
+    "name": "sales_data",
+    "original_filename": "sales_data.csv",
+    "file_type": "csv",
+    "size_bytes": 75,
+    "status": "uploaded",
+    "created_at": "2026-10-03T05:59:22.807843Z"
+  }
+]
+```
+
+---
+
+### 8. `GET /datasets/{id}`
+Get dataset details including a 1-hour presigned download URL.
+
+```json
+// Response 200 OK
+{
+  "id": "9e9fef56-c887-4c7a-aa6d-4ccd67db7d25",
+  "name": "sales_data",
+  "original_filename": "sales_data.csv",
+  "file_type": "csv",
+  "size_bytes": 75,
+  "status": "uploaded",
+  "created_at": "2026-10-03T05:59:22.807843Z",
+  "file_key": "users/.../sales_data.csv",
+  "download_url": "http://localhost:9000/askit-files/..."
+}
+```
+
+---
+
+### 9. `DELETE /datasets/{id}`
+Delete a dataset record and remove the raw file from storage.
+
+```json
+// Response 200 OK
+{ "message": "Dataset deleted successfully" }
 ```
 
 ---
