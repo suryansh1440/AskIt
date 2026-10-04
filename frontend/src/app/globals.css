@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  /* Surface & Background */
+  --background: #ffffff;
+  --foreground: #17191c;
+
+  --surface: #ffffff;
+  --surface-subtle: #f7f8f8;
+  --surface-muted: #f1f3f2;
+  --surface-elevated: #ffffff;
+
+  /* Borders */
+  --border: #e6e8e7;
+  --border-strong: #d4d8d6;
+
+  /* Typography */
+  --text-primary: #17191c;
+  --text-secondary: #5f6663;
+  --text-muted: #858c89;
+
+  /* Brand Accent */
+  --brand: #10a37f;
+  --brand-hover: #0b8f70;
+  --brand-soft: #e7f7f1;
+  --brand-foreground: #ffffff;
+
+  /* Semantic Feedback */
+  --success: #18864b;
+  --success-soft: #eaf7ef;
+
+  --warning: #a96800;
+  --warning-soft: #fff4df;
+
+  --danger: #c63b43;
+  --danger-soft: #fdebed;
+
+  --info: #3568c8;
+  --info-soft: #edf3ff;
+
+  --ring: #10a37f;
+}
+
+body {
+  background-color: var(--surface-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbars */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #d4d8d6 #f7f8f8;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f7f8f8;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #d4d8d6;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #aab0ad;
+}
+

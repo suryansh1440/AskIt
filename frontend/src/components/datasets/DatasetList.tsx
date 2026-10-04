@@ -1,0 +1,395 @@
+"use client";
+
+import React, { useState } from "react";
+import { Dataset } from "@/lib/datasets";
+import { DatasetCard } from "./DatasetCard";
+import { StatusBadge } from "./StatusBadge";
+import {
+  Search,
+  LayoutGrid,
+  List as ListIcon,
+  Upload,
+  FolderOpen,
+  Eye,
+  Trash2,
+  FileSpreadsheet,
+  FileText,
+  Calendar,
+  HardDrive,
+  RefreshCw,
+  Database,
+} from "lucide-react";
+
+import { DataSource } from "@/lib/sources";
+import { DataSourceCard } from "./DataSourceCard";
+
+interface DatasetListProps {
+  datasets: Dataset[];
+  dataSources?: DataSource[];
+  isLoading: boolean;
+  onRefresh: () => void;
+  onUploadClick: () => void;
+  onConnectDbClick?: () => void;
+  onSelectDataset: (dataset: Dataset) => void;
+  onDeleteDataset: (dataset: Dataset) => void;
+  onViewSourceSchema?: (source: DataSource) => void;
+  onDeleteSource?: (source: DataSource) => void;
+}
+
+export function DatasetList({
+  datasets,
+  dataSources = [],
+  isLoading,
+  onRefresh,
+  onUploadClick,
+  onConnectDbClick,
+  onSelectDataset,
+  onDeleteDataset,
+  onViewSourceSchema,
+  onDeleteSource,
+}: DatasetListProps) {
+  const [activeTab, setActiveTab] = useState<"files" | "databases">("files");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+
+  const filteredDatasets = datasets.filter(
+    (d) =>
+      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.original_filename.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredDataSources = dataSources.filter(
+    (s) =>
+      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.database_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.host.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const formatDate = (dateStr: string) => {
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Category Tabs: Files vs Live Databases */}
+      <div className="flex items-center gap-2 border-b border-[#e6e8e7] pb-1">
+        <button
+          onClick={() => setActiveTab("files")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-2 ${
+            activeTab === "files"
+              ? "bg-[#10a37f] text-white shadow-2xs font-semibold"
+              : "text-[#5f6663] hover:bg-[#f1f3f2]"
+          }`}
+        >
+          <FileSpreadsheet className="w-3.5 h-3.5" />
+          <span>Spreadsheets & Files</span>
+          <span
+            className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+              activeTab === "files" ? "bg-white/20 text-white" : "bg-[#f1f3f2] text-[#858c89]"
+            }`}
+          >
+            {datasets.length}
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab("databases")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-2 ${
+            activeTab === "databases"
+              ? "bg-[#10a37f] text-white shadow-2xs font-semibold"
+              : "text-[#5f6663] hover:bg-[#f1f3f2]"
+          }`}
+        >
+          <Database className="w-3.5 h-3.5" />
+          <span>Live Databases</span>
+          <span
+            className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+              activeTab === "databases" ? "bg-white/20 text-white" : "bg-[#f1f3f2] text-[#858c89]"
+            }`}
+          >
+            {dataSources.length}
+          </span>
+        </button>
+      </div>
+
+      {/* Header Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#e6e8e7]">
+        {/* Search Input */}
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-[#858c89] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder={
+              activeTab === "files"
+                ? "Search datasets by name or file..."
+                : "Search databases by name, database, or host..."
+            }
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-[#e6e8e7] bg-[#f7f8f8] placeholder:text-[#858c89] text-[#17191c] focus:outline-none focus:border-[#10a37f] focus:bg-white transition-all"
+          />
+        </div>
+
+        {/* View Toggle & Action Buttons */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onRefresh}
+            className="p-2 rounded-lg border border-[#e6e8e7] bg-[#f7f8f8] hover:bg-white text-[#5f6663] hover:text-[#17191c] transition-colors cursor-pointer"
+            title="Refresh"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+          </button>
+
+          {activeTab === "files" && (
+            <div className="flex items-center p-0.5 rounded-lg border border-[#e6e8e7] bg-[#f7f8f8]">
+              <button
+                onClick={() => setViewMode("grid")}
+                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                  viewMode === "grid"
+                    ? "bg-white text-[#17191c] shadow-2xs"
+                    : "text-[#858c89] hover:text-[#17191c]"
+                }`}
+                title="Grid View"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => setViewMode("table")}
+                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                  viewMode === "table"
+                    ? "bg-white text-[#17191c] shadow-2xs"
+                    : "text-[#858c89] hover:text-[#17191c]"
+                }`}
+                title="Table View"
+              >
+                <ListIcon className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {activeTab === "files" ? (
+            <button
+              onClick={onUploadClick}
+              className="py-2 px-3.5 rounded-lg bg-[#10a37f] hover:bg-[#0b8f70] text-white text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer ml-1"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Dataset</span>
+            </button>
+          ) : (
+            onConnectDbClick && (
+              <button
+                onClick={onConnectDbClick}
+                className="py-2 px-3.5 rounded-lg bg-[#10a37f] hover:bg-[#0b8f70] text-white text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer ml-1"
+              >
+                <Database className="w-3.5 h-3.5" />
+                <span>Connect Database</span>
+              </button>
+            )
+          )}
+        </div>
+      </div>
+
+      {/* Databases Tab View */}
+      {activeTab === "databases" ? (
+        filteredDataSources.length === 0 ? (
+          <div className="p-12 rounded-xl bg-white border border-[#e6e8e7] flex flex-col justify-center items-center text-center py-16">
+            <div className="w-12 h-12 rounded-xl bg-[#e7f7f1] flex items-center justify-center text-[#10a37f] mb-3">
+              <Database className="w-6 h-6" />
+            </div>
+            <h3 className="text-sm font-semibold text-[#17191c]">
+              {searchQuery ? "No matching live databases found" : "No external databases connected yet"}
+            </h3>
+            <p className="text-xs text-[#5f6663] mt-1 max-w-sm leading-relaxed">
+              {searchQuery
+                ? `No databases match your search query "${searchQuery}".`
+                : "Connect live PostgreSQL or MySQL databases with encrypted credentials to inspect schemas and execute analytical queries."}
+            </p>
+            {onConnectDbClick && (
+              <button
+                onClick={onConnectDbClick}
+                className="mt-4 py-2 px-4 rounded-lg bg-[#10a37f] hover:bg-[#0b8f70] text-white text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <Database className="w-3.5 h-3.5" />
+                <span>Connect your first database</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredDataSources.map((source) => (
+              <DataSourceCard
+                key={source.id}
+                source={source}
+                onViewSchema={(s) => onViewSourceSchema && onViewSourceSchema(s)}
+                onDelete={(s) => onDeleteSource && onDeleteSource(s)}
+              />
+            ))}
+          </div>
+        )
+      ) : (
+        /* Files / Datasets Tab View */
+        isLoading && datasets.length === 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="p-5 rounded-xl bg-white border border-[#e6e8e7] animate-pulse space-y-4"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#f1f3f2]" />
+                  <div className="space-y-2 flex-1">
+                    <div className="h-4 bg-[#f1f3f2] rounded w-3/4" />
+                    <div className="h-3 bg-[#f1f3f2] rounded w-1/2" />
+                  </div>
+                </div>
+                <div className="h-12 bg-[#f7f8f8] rounded-lg" />
+                <div className="h-4 bg-[#f1f3f2] rounded w-1/3" />
+              </div>
+            ))}
+          </div>
+        ) : filteredDatasets.length === 0 ? (
+          <div className="p-12 rounded-xl bg-white border border-[#e6e8e7] flex flex-col justify-center items-center text-center py-16">
+            <div className="w-12 h-12 rounded-xl bg-[#f1f3f2] flex items-center justify-center text-[#5f6663] mb-3">
+              <FolderOpen className="w-6 h-6" />
+            </div>
+            <h3 className="text-sm font-semibold text-[#17191c]">
+              {searchQuery ? "No matching datasets found" : "No datasets uploaded yet"}
+            </h3>
+            <p className="text-xs text-[#5f6663] mt-1 max-w-sm leading-relaxed">
+              {searchQuery
+                ? `No datasets match your search query "${searchQuery}". Try a different term.`
+                : "Upload your first Excel (.xlsx, .xls) or CSV spreadsheet to begin automated data analytics."}
+            </p>
+            {!searchQuery && (
+              <button
+                onClick={onUploadClick}
+                className="mt-4 py-2 px-4 rounded-lg bg-[#10a37f] hover:bg-[#0b8f70] text-white text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload your first dataset</span>
+              </button>
+            )}
+          </div>
+        ) : viewMode === "grid" ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredDatasets.map((dataset) => (
+              <DatasetCard
+                key={dataset.id}
+                dataset={dataset}
+                onSelect={onSelectDataset}
+                onDelete={onDeleteDataset}
+              />
+            ))}
+          </div>
+        ) : (
+
+        /* Table View */
+        <div className="bg-white rounded-xl border border-[#e6e8e7] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#f7f8f8] border-b border-[#e6e8e7] text-[#858c89] uppercase text-[10px] tracking-wider font-semibold">
+                <tr>
+                  <th className="py-3 px-4">Dataset Name</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Shape</th>
+                  <th className="py-3 px-4">Size</th>
+                  <th className="py-3 px-4">Uploaded</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e6e8e7]">
+                {filteredDatasets.map((dataset) => {
+                  const isCsv = dataset.file_type.toLowerCase() === "csv";
+                  return (
+                    <tr
+                      key={dataset.id}
+                      className="hover:bg-[#f7f8f8] transition-colors group"
+                    >
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                              isCsv
+                                ? "bg-[#edf3ff] text-[#3568c8]"
+                                : "bg-[#e7f7f1] text-[#10a37f]"
+                            }`}
+                          >
+                            {isCsv ? (
+                              <FileText className="w-4 h-4" />
+                            ) : (
+                              <FileSpreadsheet className="w-4 h-4" />
+                            )}
+                          </div>
+                          <div className="truncate max-w-[200px] sm:max-w-xs">
+                            <p
+                              onClick={() => onSelectDataset(dataset)}
+                              className="font-semibold text-[#17191c] hover:text-[#10a37f] transition-colors truncate cursor-pointer"
+                            >
+                              {dataset.name}
+                            </p>
+                            <p className="text-[11px] text-[#858c89] truncate">
+                              {dataset.original_filename}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <StatusBadge status={dataset.status} />
+                      </td>
+                      <td className="py-3.5 px-4 text-[#17191c] font-medium">
+                        {dataset.row_count !== null && dataset.row_count !== undefined
+                          ? `${dataset.row_count.toLocaleString()} rows`
+                          : "Parsing..."}
+                        {dataset.column_count ? ` · ${dataset.column_count} cols` : ""}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#5f6663]">
+                        {formatFileSize(dataset.size_bytes)}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#858c89]">
+                        {formatDate(dataset.created_at)}
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => onSelectDataset(dataset)}
+                            className="p-1.5 rounded-lg text-[#5f6663] hover:text-[#17191c] hover:bg-[#f1f3f2] transition-colors cursor-pointer"
+                            title="Inspect Details"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => onDeleteDataset(dataset)}
+                            className="p-1.5 rounded-lg text-[#858c89] hover:text-[#c63b43] hover:bg-[#fdebed] transition-colors cursor-pointer"
+                            title="Delete Dataset"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
