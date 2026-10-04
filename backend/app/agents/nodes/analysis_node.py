@@ -67,11 +67,15 @@ async def analysis_node(state: dict) -> dict:
     rows = state.get("result_rows") or []
     job_id = state.get("job_id")
     question = state.get("question", "")
+    # Use decontextualised question for analysis narrative (Step 3)
+    effective_question = state.get("resolved_question") or question
     sql = state.get("generated_sql", "")
     schema_context = state.get("schema_context", "")
     dialect = state.get("dialect", "duckdb")
     plan = state.get("plan") or {}
     query_type = plan.get("query_type", "aggregation")
+    # Compact history for comparative narrative (never raw rows)
+    history = state.get("conversation_history") or []
 
     # Check whether deep analysis is requested
     needs_deep_analysis = bool(
@@ -92,7 +96,8 @@ async def analysis_node(state: dict) -> dict:
     sample_preview = rows[:25]  # Sample for LLM inspection
 
     prompt_payload = {
-        "user_question": question,
+        "user_question": effective_question,
+        "original_user_input": question,   # Raw input kept for logging clarity
         "query_type": query_type,
         "needs_analysis": needs_deep_analysis,
         "dialect": dialect,
@@ -101,6 +106,19 @@ async def analysis_node(state: dict) -> dict:
         "database_schema_context": schema_context,
         "results_sample": sample_preview,
     }
+
+    # Attach recent compact history so the analyst can reference prior results
+    # in comparative language (e.g. "this is 12% lower than last turn's $4.2M").
+    # Only include summaries — never raw rows.
+    if history:
+        prompt_payload["conversation_history"] = [
+            {
+                "turn": t["turn_index"],
+                "question": t["user_question"],
+                "summary": t.get("brief_summary") or "(no summary)",
+            }
+            for t in history
+        ]
 
     user_message = (
         f"Please analyze these results and answer the user question:\n"
@@ -125,7 +143,7 @@ async def analysis_node(state: dict) -> dict:
         summary = str(response.content).strip()
 
         logger.info(
-            f"Generated analysis for '{question}' (deep={needs_deep_analysis}, len={len(summary)}): "
+            f"Generated analysis for '{effective_question}' (deep={needs_deep_analysis}, len={len(summary)}): "
             f"{summary[:90]}..."
         )
 

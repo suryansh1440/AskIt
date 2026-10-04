@@ -236,6 +236,8 @@ function WorkspaceDatasetContent() {
             chart_spec: data.chart_spec,
             evidence: data.evidence,
             analysis_summary: data.analysis_summary,
+            resolved_question: data.resolved_question,
+            is_followup: data.is_followup,
           });
           setIsQuerying(false);
           cleanup();

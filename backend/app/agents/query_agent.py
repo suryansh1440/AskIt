@@ -1,4 +1,5 @@
 from typing import TypedDict, List, Dict, Any, Optional
+from app.schemas.conversation_memory import CompactTurn
 from langgraph.graph import StateGraph, START, END
 from app.agents.nodes.general_node import router_node, general_query_node
 from app.agents.nodes.supervisor_node import supervisor_node, SupervisorPlan
@@ -14,27 +15,37 @@ from app.schemas.evidence import Evidence
 
 class QueryState(TypedDict):
     """Shared state passed between all agent nodes in the LangGraph Multi-Agent Supervisor pipeline."""
-    # Input
-    question: str
+
+    # ── Core Input ────────────────────────────────────────────────────────────
+    job_id: Optional[str]
+    question: str                         # Raw user input (may contain pronouns / references)
+    resolved_question: Optional[str]      # Decontextualised standalone prompt (filled by supervisor)
+    is_followup: Optional[bool]           # True when question refers to a previous turn
+
+    # ── Identifiers ───────────────────────────────────────────────────────────
     dataset_id: Optional[str]
     source_id: Optional[str]
     user_id: Optional[str]
-    job_id: Optional[str]
+    conversation_id: Optional[str]        # Persisted conversation the turn belongs to
 
-    # Intent Classification
+    # ── Multi-Turn Memory (Token-Budgeted, ≤ 600 tokens) ─────────────────────
+    conversation_history: Optional[List[CompactTurn]]  # Up to 3 recent CompactTurns
+    previous_sql: Optional[str]           # SQL from the immediately preceding turn
+
+    # ── Intent Classification ─────────────────────────────────────────────────
     intent: Optional[str]
 
-    # Supervisor Plan
+    # ── Supervisor Plan ───────────────────────────────────────────────────────
     plan: Optional[SupervisorPlan]
 
-    # Schema Context & Engine Dialect
+    # ── Schema Context & Engine Dialect ──────────────────────────────────────
     dialect: Optional[str]  # "duckdb" | "postgresql" | "mysql"
     table_name: Optional[str]
     allowed_tables: Optional[List[str]]
     relevant_columns: Optional[List[str]]
     schema_context: Optional[str]
 
-    # SQL Generation & Execution
+    # ── SQL Generation & Execution ────────────────────────────────────────────
     generated_sql: Optional[str]
     sql_valid: Optional[bool]
     sql_error: Optional[str]
@@ -42,10 +53,10 @@ class QueryState(TypedDict):
     column_names: Optional[List[str]]
     row_count: Optional[int]
 
-    # Deep Statistical / Business Analysis
+    # ── Deep Statistical / Business Analysis ──────────────────────────────────
     analysis_summary: Optional[str]
 
-    # Visualization & Provenance
+    # ── Visualization & Provenance ────────────────────────────────────────────
     chart_spec: Optional[ChartSpec]
     evidence: Optional[Evidence]
     error: Optional[str]

@@ -30,6 +30,8 @@ async def schema_node(state: dict) -> dict:
     source_id = state.get("source_id")
     user_id = state.get("user_id")
     question = state.get("question", "")
+    # Use decontextualised question for semantic search if available (Step 2)
+    effective_question = state.get("resolved_question") or question
 
     await emit_progress(job_id, "schema", "Retrieving database schema & table context...")
 
@@ -142,7 +144,7 @@ async def schema_node(state: dict) -> dict:
         if total_cols > 12:
             try:
                 retrieval = SchemaRetrievalService(db)
-                relevant_col_names = await retrieval.search(dataset_id, question, top_k=10)
+                relevant_col_names = await retrieval.search(dataset_id, effective_question, top_k=10)
             except Exception as e:
                 logger.warning("Vector search fallback to all columns: %s", e)
                 relevant_col_names = [c.name for c in layer.columns]

@@ -14,6 +14,7 @@ import {
   Code2,
   ChevronDown,
   ChevronUp,
+  Sparkles,
 } from "lucide-react";
 import AskItLogo from "@/components/common/AskItLogo";
 import MarkdownText from "./MarkdownText";
@@ -114,6 +115,16 @@ export default function MessageBubble({
                 </button>
               </div>
             </div>
+
+            {/* Follow-up Context Resolution Badge (Step 4) */}
+            {message.is_followup && message.resolved_question && (
+              <div className="flex items-center gap-2 text-xs text-[#2c4035] bg-[#f0f7f3] border border-[#cde5d7] px-3 py-2 rounded-xl">
+                <Sparkles className="w-3.5 h-3.5 text-[#10a37f] shrink-0" />
+                <span>
+                  Interpreted as: <strong className="font-semibold text-[#17191c]">&ldquo;{message.resolved_question}&rdquo;</strong>
+                </span>
+              </div>
+            )}
 
             {/* Collapsible SQL Query View */}
             {showSql && message.sql && (

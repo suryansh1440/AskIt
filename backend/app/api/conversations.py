@@ -26,12 +26,39 @@ async def _execute_query_background(
     question: str,
 ):
     """Background task to run LangGraph query agent and save final assistant message."""
+
+    # ── Fetch token-budgeted history before invoking the agent ─────────────────
+    compact_history = []
+    previous_sql: Optional[str] = None
+    async with AsyncSessionLocal() as history_db:
+        svc = ConversationService(history_db)
+        try:
+            compact_history = await svc.get_compact_history(
+                conversation_id=conversation_id,
+                max_turns=3,
+                max_tokens=600,
+            )
+            # Convenience shortcut: expose the last turn's SQL directly
+            if compact_history:
+                previous_sql = compact_history[-1].get("generated_sql")
+        except Exception:
+            # Non-fatal — proceed without history rather than failing the query
+            compact_history = []
+            previous_sql = None
+
     initial_state: QueryState = {
         "job_id": job_id,
         "question": question,
+        "resolved_question": None,   # Supervisor node will fill this if follow-up
+        "is_followup": None,         # Supervisor node will fill this
         "dataset_id": dataset_id,
         "source_id": source_id,
         "user_id": user_id,
+        "conversation_id": conversation_id,
+        # ─ Multi-turn memory ─
+        "conversation_history": compact_history or None,
+        "previous_sql": previous_sql,
+        # ─ Pipeline fields (all start as None) ─
         "intent": None,
         "plan": None,
         "dialect": None,
@@ -160,13 +187,35 @@ async def run_query_sync(
     # 2. Record User Message
     await conv_service.add_user_message(conv.id, body.question)
 
-    # 3. Invoke LangGraph Query Agent Pipeline
+    # 3. Fetch compact history (same token-budgeted approach as background task)
+    sync_history = []
+    sync_prev_sql = None
+    try:
+        sync_history = await conv_service.get_compact_history(
+            conversation_id=conv.id,
+            max_turns=3,
+            max_tokens=600,
+        )
+        if sync_history:
+            sync_prev_sql = sync_history[-1].get("generated_sql")
+    except Exception:
+        sync_history = []
+        sync_prev_sql = None
+
+    # 4. Invoke LangGraph Query Agent Pipeline
     initial_state: QueryState = {
         "job_id": job_id,
         "question": body.question,
+        "resolved_question": None,
+        "is_followup": None,
         "dataset_id": body.dataset_id,
         "source_id": body.source_id,
         "user_id": current_user.id,
+        "conversation_id": conv.id,
+        # ─ Multi-turn memory ─
+        "conversation_history": sync_history or None,
+        "previous_sql": sync_prev_sql,
+        # ─ Pipeline fields ─
         "intent": None,
         "plan": None,
         "dialect": None,

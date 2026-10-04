@@ -147,6 +147,9 @@ async def evidence_node(state: dict) -> dict:
                 "evidence": evidence_dict,
                 "analysis_summary": state.get("analysis_summary"),
                 "error": error,
+                # Multi-turn context for frontend badge rendering (Step 4)
+                "resolved_question": state.get("resolved_question"),
+                "is_followup": state.get("is_followup") or False,
             },
         )
 

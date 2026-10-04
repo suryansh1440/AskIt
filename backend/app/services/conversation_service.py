@@ -5,6 +5,18 @@ from sqlalchemy import select, delete, desc, func
 from sqlalchemy.orm import selectinload
 from app.models.conversation import Conversation, Message
 from app.models.dataset import Dataset
+from app.schemas.conversation_memory import CompactTurn
+
+
+def _count_tokens(text: str, model: str = "gpt-4o-mini") -> int:
+    """Count tokens in *text* using tiktoken; falls back to char/4 heuristic."""
+    try:
+        import tiktoken
+        enc = tiktoken.encoding_for_model(model)
+        return len(enc.encode(text))
+    except Exception:
+        # Fallback approximation: ~1 token per 4 characters
+        return max(1, len(text) // 4)
 
 
 class ConversationService:
@@ -224,6 +236,80 @@ class ConversationService:
             .options(selectinload(Conversation.messages))
         )
         return res.scalar_one_or_none()
+
+    async def get_compact_history(
+        self,
+        conversation_id: str,
+        max_turns: int = 3,
+        max_tokens: int = 600,
+    ) -> List[CompactTurn]:
+        """
+        Retrieve the last *max_turns* completed turns in a compact,
+        token-budgeted format.  Guarantees:
+
+        * No raw result rows are ever included (only sql_query + content).
+        * Total serialised token count never exceeds *max_tokens*.
+        * Newest turns are preferred when the budget is tight.
+
+        Returns a list of CompactTurn dicts ordered oldest → newest.
+        """
+        # Fetch slightly more messages than needed so we can form complete pairs
+        result = await self.db.execute(
+            select(Message)
+            .where(Message.conversation_id == conversation_id)
+            .order_by(desc(Message.created_at))
+            .limit(max_turns * 2 + 2)
+        )
+        raw_messages = list(reversed(result.scalars().all()))
+
+        # Build (user, assistant) turn pairs chronologically
+        turns: List[CompactTurn] = []
+        pending_user: Optional[str] = None
+        turn_idx = 1
+
+        for msg in raw_messages:
+            if msg.role == "user":
+                pending_user = msg.content
+            elif msg.role == "assistant" and pending_user is not None:
+                # Condense narrative: first 2 sentences, hard-capped at 200 chars
+                raw_content = msg.content or ""
+                sentences = raw_content.split(". ")
+                short_summary = ". ".join(sentences[:2]).strip()
+                if short_summary and not short_summary.endswith("."):
+                    short_summary += "."
+                short_summary = short_summary[:200]
+
+                turns.append(
+                    CompactTurn(
+                        turn_index=turn_idx,
+                        user_question=pending_user,
+                        generated_sql=msg.sql_query,
+                        brief_summary=short_summary or None,
+                    )
+                )
+                pending_user = None
+                turn_idx += 1
+
+        # Keep only the most recent N turns
+        recent_turns = turns[-max_turns:]
+
+        # Apply token budget: walk newest → oldest, stop when budget exhausted
+        budgeted: List[CompactTurn] = []
+        total_tokens = 0
+
+        for turn in reversed(recent_turns):
+            turn_text = (
+                f"Q: {turn['user_question']}\n"
+                f"SQL: {turn.get('generated_sql') or ''}\n"
+                f"A: {turn.get('brief_summary') or ''}"
+            )
+            cost = _count_tokens(turn_text)
+            if total_tokens + cost > max_tokens:
+                break
+            total_tokens += cost
+            budgeted.insert(0, turn)
+
+        return budgeted
 
     async def delete_conversation(self, conversation_id: str, user_id: str) -> bool:
         res = await self.db.execute(

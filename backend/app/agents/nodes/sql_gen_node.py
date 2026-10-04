@@ -60,6 +60,10 @@ async def sql_gen_node(state: dict) -> dict:
     job_id = state.get("job_id")
     schema_context = state.get("schema_context", "")
     question = state.get("question", "")
+    # Use decontextualised question for SQL generation (Step 2)
+    effective_question = state.get("resolved_question") or question
+    is_followup = state.get("is_followup") or False
+    previous_sql = state.get("previous_sql") or ""
     dialect = state.get("dialect") or "duckdb"
     plan = state.get("plan") or {}
     allowed_tables = state.get("allowed_tables") or []
@@ -86,11 +90,34 @@ async def sql_gen_node(state: dict) -> dict:
 
     system_prompt = _build_system_prompt(dialect)
 
+    # ── SQL Context Carryover (Step 3) ────────────────────────────────────────
+    # For follow-up queries, pass the previous working SQL as an explicit
+    # reference so the model can reuse complex joins, CTEs, and column aliases
+    # instead of re-deriving them from scratch (which risks incompatible paths).
+    prev_sql_block = ""
+    if is_followup and previous_sql:
+        prev_sql_block = f"""
+### PREVIOUS WORKING SQL QUERY (Follow-Up Context):
+The user is refining or following up on the query from the previous turn:
+```sql
+{previous_sql}
+```
+DRILL-DOWN INSTRUCTIONS:
+- You MAY reuse the existing table joins, CTEs, column aliases, and metric
+  calculations from the previous query where they still apply.
+- MODIFY only the parts that need to change: WHERE clause filters, GROUP BY
+  dimensions, date ranges, or aggregation columns — to satisfy the current question.
+- Do NOT carry over any WHERE/HAVING filters that contradict or are irrelevant
+  to the new question.
+- Do NOT re-derive table join paths if the previous query already expresses them
+  correctly.
+"""
+
     user_prompt = f"""### Database Schema Context:
 {schema_context}
-
+{prev_sql_block}
 ### User Analytical Question:
-"{question}"
+"{effective_question}"
 
 Write the {dialect.upper()} SQL query to answer this question accurately."""
 
@@ -128,7 +155,7 @@ Write the {dialect.upper()} SQL query to answer this question accurately."""
             data={"sql": clean_sql},
         )
 
-        logger.info(f"Generated SQL for '{question}': {clean_sql}")
+        logger.info(f"Generated SQL for '{effective_question}': {clean_sql}")
 
         return {
             **state,

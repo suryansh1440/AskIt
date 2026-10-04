@@ -27,6 +27,8 @@ export interface Message {
   chart_spec?: ChartSpec;
   evidence?: Evidence;
   analysis_summary?: string;
+  resolved_question?: string;
+  is_followup?: boolean;
   status: "loading" | "done" | "error";
   current_stage?: string;
   current_message?: string;
