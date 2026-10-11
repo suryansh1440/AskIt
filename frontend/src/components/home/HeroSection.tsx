@@ -27,7 +27,7 @@ export default function HeroSection() {
         {/* 2. Main Headline */}
         <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-[#17191c] leading-[1.12] max-w-3xl">
           Turn complex data into{" "}
-          <span className="text-[#10a37f] underline decoration-[#bfe7cf] decoration-wavy decoration-2 underline-offset-6">
+          <span className="text-[#10a37f] decoration-[#bfe7cf] decoration-wavy decoration-2 underline-offset-6">
             verified answers
           </span>{" "}
           and interactive visualizations.

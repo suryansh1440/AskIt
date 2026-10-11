@@ -37,12 +37,17 @@ function WorkspaceDatasetContent() {
   // Zustand Chat Store per dataset/source
   const {
     getChatState,
+    getThreads,
+    loadingThreads: allLoadingThreads,
     fetchInitialChats,
     fetchOlderChats,
+    fetchThreads,
+    switchThread,
+    createNewThread,
+    deleteThread,
     appendMessage,
     updateMessage,
     setConversationId: setStoreConversationId,
-    clearChats,
   } = useChatStore();
 
   const chatState = getChatState(datasetId);
@@ -50,6 +55,8 @@ function WorkspaceDatasetContent() {
   const conversationId = chatState.conversationId;
   const hasMore = chatState.hasMore;
   const isLoadingOlder = chatState.isLoadingOlder;
+  const threads = getThreads(datasetId);
+  const loadingThreads = !!allLoadingThreads[datasetId];
 
   // Sync cached dataset immediately when datasetId changes
   useEffect(() => {
@@ -65,7 +72,7 @@ function WorkspaceDatasetContent() {
     }
   }, [user, isLoading, router]);
 
-  // Load fresh dataset or live database metadata, golden prompts, and initial top 4 chats
+  // Load fresh dataset or live database metadata, golden prompts, and initial chats/threads
   useEffect(() => {
     if (!datasetId || datasetId === "null" || datasetId === "undefined") {
       router.replace("/workspace");
@@ -119,7 +126,7 @@ function WorkspaceDatasetContent() {
           if (isCurrent) setLoadingPrompts(false);
         });
 
-      // 3. Fetch initial chats for data source
+      // 3. Fetch initial chats and threads for data source
       fetchInitialChats(datasetId, true);
     } else {
       // 1. Fetch fresh dataset metadata in background
@@ -151,7 +158,7 @@ function WorkspaceDatasetContent() {
           if (isCurrent) setLoadingPrompts(false);
         });
 
-      // 3. Fetch initial top 4 chats
+      // 3. Fetch initial chats and threads for dataset
       fetchInitialChats(datasetId, false);
     }
 
@@ -167,7 +174,17 @@ function WorkspaceDatasetContent() {
 
   const handleNewChat = () => {
     if (!datasetId) return;
-    clearChats(datasetId);
+    createNewThread(datasetId);
+  };
+
+  const handleSwitchThread = (threadId: string) => {
+    if (!datasetId || !threadId) return;
+    switchThread(datasetId, threadId);
+  };
+
+  const handleDeleteThread = async (threadId: string) => {
+    if (!datasetId || !threadId) return;
+    await deleteThread(datasetId, threadId, isDatabase);
   };
 
   const handleQuery = async (question: string) => {
@@ -240,6 +257,8 @@ function WorkspaceDatasetContent() {
             is_followup: data.is_followup,
           });
           setIsQuerying(false);
+          // Refresh thread list so newly created thread or updated title appears
+          fetchThreads(datasetId, isDatabase);
           cleanup();
         }
       );
@@ -274,6 +293,11 @@ function WorkspaceDatasetContent() {
           isQuerying={isQuerying}
           onQuery={handleQuery}
           onNewChat={handleNewChat}
+          threads={threads}
+          activeConversationId={conversationId}
+          onSwitchThread={handleSwitchThread}
+          onDeleteThread={handleDeleteThread}
+          isLoadingThreads={loadingThreads}
           goldenPrompts={goldenPrompts}
           loadingPrompts={loadingPrompts}
           hasMore={hasMore}

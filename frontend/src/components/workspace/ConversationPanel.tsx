@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect } from "react";
-import { Dataset, Message } from "@/types/workspace";
+import { Dataset, Message, ConversationSummary } from "@/types/workspace";
 import MessageBubble from "./MessageBubble";
 import QueryInput from "./QueryInput";
 import {
@@ -17,7 +17,12 @@ interface ConversationPanelProps {
   messages: Message[];
   isQuerying: boolean;
   onQuery: (question: string) => void;
-  onNewChat: () => void;
+  onNewChat?: () => void;
+  threads?: ConversationSummary[];
+  activeConversationId?: string | null;
+  onSwitchThread?: (threadId: string) => void;
+  onDeleteThread?: (threadId: string) => Promise<void>;
+  isLoadingThreads?: boolean;
   goldenPrompts?: string[];
   loadingPrompts?: boolean;
   hasMore?: boolean;
@@ -53,7 +58,6 @@ export default function ConversationPanel({
   messages,
   isQuerying,
   onQuery,
-  onNewChat,
   goldenPrompts,
   loadingPrompts,
   hasMore = false,

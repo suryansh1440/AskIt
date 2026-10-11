@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Message } from "@/types/workspace";
+import { ConversationSummary, Message } from "@/types/workspace";
 import apiClient from "@/lib/apiClient";
 
 export interface DatasetChatState {
@@ -46,8 +46,19 @@ export function formatBackendMessage(m: any): Message {
 
 interface ChatStore {
   chats: Record<string, DatasetChatState>;
+  threads: Record<string, ConversationSummary[]>;
+  loadingThreads: Record<string, boolean>;
 
   getChatState: (datasetId: string) => DatasetChatState;
+  getThreads: (datasetId: string) => ConversationSummary[];
+  fetchThreads: (id: string, isSource?: boolean) => Promise<void>;
+  switchThread: (id: string, conversationId: string) => Promise<void>;
+  createNewThread: (id: string) => void;
+  deleteThread: (
+    id: string,
+    conversationId: string,
+    isSource?: boolean
+  ) => Promise<void>;
   fetchInitialChats: (
     id: string,
     isSource?: boolean,
@@ -66,13 +77,163 @@ interface ChatStore {
 
 export const useChatStore = create<ChatStore>((set, get) => ({
   chats: {},
+  threads: {},
+  loadingThreads: {},
 
   getChatState: (id: string) => {
     return get().chats[id] || DEFAULT_CHAT_STATE;
   },
 
+  getThreads: (id: string) => {
+    return get().threads[id] || [];
+  },
+
+  fetchThreads: async (id: string, isSource = false) => {
+    if (!id) return;
+
+    set((state) => ({
+      loadingThreads: {
+        ...state.loadingThreads,
+        [id]: true,
+      },
+    }));
+
+    try {
+      const listEndpoint = isSource
+        ? `/conversations?source_id=${id}`
+        : `/conversations?dataset_id=${id}`;
+      const res = await apiClient.get(listEndpoint);
+      const convs: ConversationSummary[] = res.data || [];
+
+      set((state) => ({
+        threads: {
+          ...state.threads,
+          [id]: convs,
+        },
+        loadingThreads: {
+          ...state.loadingThreads,
+          [id]: false,
+        },
+      }));
+    } catch (err) {
+      console.warn("Could not fetch threads for target:", id, err);
+      set((state) => ({
+        loadingThreads: {
+          ...state.loadingThreads,
+          [id]: false,
+        },
+      }));
+    }
+  },
+
+  switchThread: async (id: string, conversationId: string) => {
+    if (!id || !conversationId) return;
+
+    // Set loading state with new conversation ID
+    set((state) => ({
+      chats: {
+        ...state.chats,
+        [id]: {
+          conversationId,
+          messages: [],
+          hasMore: false,
+          totalMessages: 0,
+          isLoadingInitial: true,
+          isLoadingOlder: false,
+          initialLoaded: true,
+        },
+      },
+    }));
+
+    try {
+      const detailRes = await apiClient.get(`/conversations/${conversationId}?limit=20`);
+      const detailData = detailRes.data;
+      const rawMsgs = detailData?.messages || [];
+      const formatted = rawMsgs.map(formatBackendMessage);
+
+      set((state) => ({
+        chats: {
+          ...state.chats,
+          [id]: {
+            conversationId,
+            messages: formatted,
+            hasMore: !!detailData?.has_more,
+            totalMessages: detailData?.total_messages || formatted.length,
+            isLoadingInitial: false,
+            isLoadingOlder: false,
+            initialLoaded: true,
+          },
+        },
+      }));
+    } catch (err) {
+      console.error("Failed to switch thread:", conversationId, err);
+      set((state) => ({
+        chats: {
+          ...state.chats,
+          [id]: {
+            ...(state.chats[id] || DEFAULT_CHAT_STATE),
+            isLoadingInitial: false,
+          },
+        },
+      }));
+    }
+  },
+
+  createNewThread: (id: string) => {
+    if (!id) return;
+    set((state) => ({
+      chats: {
+        ...state.chats,
+        [id]: {
+          conversationId: null,
+          messages: [],
+          hasMore: false,
+          totalMessages: 0,
+          isLoadingInitial: false,
+          isLoadingOlder: false,
+          initialLoaded: true,
+        },
+      },
+    }));
+  },
+
+  deleteThread: async (id: string, conversationId: string, isSource = false) => {
+    if (!id || !conversationId) return;
+
+    try {
+      await apiClient.delete(`/conversations/${conversationId}`);
+
+      // Filter out deleted thread from threads list
+      const currentThreads = get().threads[id] || [];
+      const updatedThreads = currentThreads.filter((t) => t.id !== conversationId);
+
+      set((state) => ({
+        threads: {
+          ...state.threads,
+          [id]: updatedThreads,
+        },
+      }));
+
+      // If the deleted thread was active, switch to next thread or create new blank chat
+      const currentChat = get().chats[id];
+      if (currentChat?.conversationId === conversationId) {
+        if (updatedThreads.length > 0) {
+          await get().switchThread(id, updatedThreads[0].id);
+        } else {
+          get().createNewThread(id);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to delete thread:", conversationId, err);
+      throw err;
+    }
+  },
+
   fetchInitialChats: async (id: string, isSource = false, force = false) => {
     if (!id) return;
+
+    // Concurrently fetch threads list in background
+    get().fetchThreads(id, isSource);
 
     const current = get().chats[id];
     // If already loaded and not forced, preserve chats in memory (no data loss or flicker)
@@ -298,19 +459,6 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   },
 
   clearChats: (datasetId: string) => {
-    set((state) => ({
-      chats: {
-        ...state.chats,
-        [datasetId]: {
-          conversationId: null,
-          messages: [],
-          hasMore: false,
-          totalMessages: 0,
-          isLoadingInitial: false,
-          isLoadingOlder: false,
-          initialLoaded: true,
-        },
-      },
-    }));
+    get().createNewThread(datasetId);
   },
 }));

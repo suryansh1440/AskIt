@@ -15,7 +15,7 @@ import {
 const ReactECharts = dynamic(() => import("echarts-for-react"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-80 flex items-center justify-center text-xs text-[#858c89] animate-pulse">
+    <div className="w-full h-72 flex items-center justify-center text-xs text-[#858c89] animate-pulse">
       Rendering interactive visualization...
     </div>
   ),
@@ -154,7 +154,7 @@ export default function ChartRenderer({
           <div className="w-full">
             <ReactECharts
               option={buildEChartsOption(spec, rows)}
-              style={{ height: 390, width: "100%" }}
+              style={{ height: spec.type === "pie" ? 320 : 340, width: "100%" }}
               opts={{ renderer: "svg" }}
             />
           </div>
@@ -189,7 +189,7 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[]) {
     shadowColor: "rgba(0, 0, 0, 0.08)",
   };
 
-  // 1. Pie / Donut Chart
+  // 1. Pie / Donut Chart (Side-by-side layout: donut on left, ranked legend on right)
   if (spec.type === "pie") {
     const pieData = rows.map((r) => ({
       name: String(r[xKey] ?? ""),
@@ -204,19 +204,28 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[]) {
         ...tooltipStyle,
       },
       legend: {
-        orient: "horizontal",
-        bottom: 0,
+        orient: "vertical",
+        type: "scroll",
+        right: "6%",
+        top: "middle",
         icon: "circle",
         itemWidth: 8,
         itemHeight: 8,
-        textStyle: { color: "#5f6663", fontSize: 11 },
+        itemGap: 12,
+        textStyle: { color: "#4b5563", fontSize: 11 },
+        formatter: (name: string) => {
+          const item = pieData.find((d) => d.name === name);
+          const valStr = item ? Number(item.value).toLocaleString() : "";
+          const displayName = name.length > 20 ? `${name.slice(0, 18)}…` : name;
+          return item ? `${displayName}  (${valStr})` : displayName;
+        },
       },
       series: [
         {
           name: spec.title || "Distribution",
           type: "pie",
-          radius: ["40%", "72%"],
-          center: ["50%", "45%"],
+          radius: ["46%", "76%"],
+          center: ["36%", "50%"],
           avoidLabelOverlap: true,
           itemStyle: {
             borderRadius: 6,
@@ -224,13 +233,15 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[]) {
             borderWidth: 2,
           },
           label: {
-            show: true,
-            formatter: "{b}: {d}%",
-            fontSize: 11,
-            color: "#5f6663",
+            show: false,
           },
           emphasis: {
-            label: { show: true, fontWeight: "bold" },
+            label: {
+              show: true,
+              fontSize: 12,
+              fontWeight: "bold",
+              formatter: "{b}\n{d}%",
+            },
           },
           data: pieData,
         },

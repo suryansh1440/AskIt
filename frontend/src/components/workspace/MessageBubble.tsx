@@ -44,14 +44,14 @@ export default function MessageBubble({
   // User Message
   if (message.role === "user") {
     return (
-      <div className="flex justify-end gap-3 max-w-5xl xl:max-w-6xl mx-auto w-full px-2">
-        <div className="flex items-start gap-2.5 max-w-3xl">
-          <div className="bg-[#edf3f0] text-[#17191c] border border-[#d6e3dc] rounded-2xl rounded-tr-xs px-4.5 py-3 shadow-2xs">
+      <div className="flex justify-end gap-3 max-w-3xl xl:max-w-4xl mx-auto w-full px-2 pt-2">
+        <div className="flex items-start gap-2.5 max-w-2xl">
+          <div className="bg-[#17191c] text-[#ffffff] border border-[#2d3230] rounded-2xl rounded-tr-xs px-4.5 py-3 shadow-sm">
             <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
               {message.content}
             </p>
           </div>
-          <div className="w-7 h-7 rounded-full bg-[#e3ece7] border border-[#cfe0d6] flex items-center justify-center text-[#3c5047] shrink-0 mt-0.5">
+          <div className="w-7 h-7 rounded-full bg-[#202523] border border-[#37413d] flex items-center justify-center text-[#34d399] shrink-0 mt-0.5 shadow-2xs">
             <User className="w-3.5 h-3.5" />
           </div>
         </div>
@@ -61,7 +61,7 @@ export default function MessageBubble({
 
   // Assistant Message
   return (
-    <div className="flex justify-start gap-3 max-w-5xl xl:max-w-6xl mx-auto w-full px-2">
+    <div className="flex justify-start gap-3 max-w-3xl xl:max-w-4xl mx-auto w-full px-2">
       <div className="w-7 h-7 rounded-full overflow-hidden shrink-0 mt-0.5 border border-[#bfe7cf] shadow-2xs">
         <AskItLogo variant="icon" size={28} className="w-full h-full object-cover" />
       </div>

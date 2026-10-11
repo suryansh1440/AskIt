@@ -43,3 +43,14 @@ export interface ConversationThread {
   updated_at: string;
   messages: Message[];
 }
+
+export interface ConversationSummary {
+  id: string;
+  dataset_id?: string | null;
+  source_id?: string | null;
+  title?: string | null;
+  created_at: string;
+  updated_at: string;
+  message_count?: number;
+}
+

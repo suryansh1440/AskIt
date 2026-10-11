@@ -142,7 +142,7 @@ Any question can reference these by name.
 ---
 
 ## 4. Query Intelligence & AI Agents
-
+    
 ### 4.1 — Multi-Turn Conversation Memory
 **What:** The AI remembers previous questions in the same conversation.
 "What about last year?" refers to whatever was asked before.

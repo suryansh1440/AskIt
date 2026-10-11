@@ -47,7 +47,7 @@ export default function QueryInput({
 
   return (
     <div className="w-full bg-[#ffffff] border-t border-[#e6e8e7] px-4 pt-3 pb-3">
-      <div className="max-w-5xl xl:max-w-6xl mx-auto space-y-2">
+      <div className="max-w-3xl xl:max-w-4xl mx-auto space-y-2">
         {/* ChatGPT Style Pill Container */}
         <form
           onSubmit={handleSubmit}
