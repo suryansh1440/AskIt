@@ -72,9 +72,11 @@ export function DataSourceCard({
               </h3>
               <p
                 className="text-xs text-[#858c89] dark:text-[#9ca5af] truncate"
-                title={`${source.database_name} @ ${source.host}`}
+                title={`${source.database_name} (${source.host})`}
               >
-                {source.database_name} @ {source.host}:{source.port}
+                {source.host.includes("localhost") || source.host.includes("127.0.0.1")
+                  ? `Local DB · ${source.database_name}`
+                  : `Cloud DB · ${source.database_name}`}
               </p>
             </div>
           </div>
@@ -88,7 +90,7 @@ export function DataSourceCard({
           >
             {isConnected ? (
               <>
-                <CheckCircle2 className="w-3 h-3" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#18864b] dark:bg-[#34d399] animate-pulse" />
                 <span>Connected</span>
               </>
             ) : (
@@ -110,9 +112,9 @@ export function DataSourceCard({
             </span>
           </div>
           <div>
-            <span className="text-[11px] text-[#858c89] dark:text-[#9ca5af] block">User</span>
+            <span className="text-[11px] text-[#858c89] dark:text-[#9ca5af] block">Port</span>
             <span className="font-medium text-[#17191c] dark:text-[#f2f4f6] truncate block mt-0.5 font-mono text-[11px]">
-              {source.username}
+              {source.port} (user: {source.username})
             </span>
           </div>
         </div>

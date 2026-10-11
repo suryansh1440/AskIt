@@ -28,6 +28,7 @@ import {
   MessageSquare,
   Clock,
   Compass,
+  Search,
 } from "lucide-react";
 
 interface RecentAnalysis {
@@ -187,6 +188,10 @@ export default function DashboardPage() {
     (acc, curr) => acc + (curr.row_count || 0),
     0
   );
+  const totalInsights = recentAnalyses.reduce(
+    (acc, curr) => acc + (curr.message_count || 0),
+    0
+  );
 
   // Find dataset or data source corresponding to the most recent analysis
   const latestAnalysis = recentAnalyses.length > 0 ? recentAnalyses[0] : null;
@@ -262,7 +267,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        {/* Quick Stats Grid */}
+        {/* Quick Stats Grid - User-Centric Metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs">
             <span className="text-[11px] font-medium text-[#858c89] dark:text-[#656e77] uppercase tracking-wider block">
@@ -276,103 +281,152 @@ export default function DashboardPage() {
                 {totalActiveSources} ready
               </span>
             </div>
+            <span className="text-[11px] text-[#858c89] dark:text-[#656e77] mt-1 block">
+              {readyDatasets} files · {connectedDatabases} live DBs
+            </span>
           </div>
 
           <div className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs">
             <span className="text-[11px] font-medium text-[#858c89] dark:text-[#656e77] uppercase tracking-wider block">
-              Active Analyses
+              Active Discussions
             </span>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                 {recentAnalyses.length}
               </span>
-              <span className="text-xs text-[#858c89] dark:text-[#656e77]">conversations</span>
+              <span className="text-xs text-[#858c89] dark:text-[#656e77]">threads</span>
             </div>
+            <span className="text-[11px] text-[#858c89] dark:text-[#656e77] mt-1 block">
+              saved across workspaces
+            </span>
           </div>
 
           <div className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs">
             <span className="text-[11px] font-medium text-[#858c89] dark:text-[#656e77] uppercase tracking-wider block">
-              Rows Processed
+              Records Analyzed
             </span>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                 {totalRows > 0 ? totalRows.toLocaleString() : "0"}
               </span>
-              <span className="text-xs text-[#858c89] dark:text-[#656e77]">records</span>
+              <span className="text-xs text-[#858c89] dark:text-[#656e77]">rows</span>
             </div>
+            <span className="text-[11px] text-[#858c89] dark:text-[#656e77] mt-1 block">
+              in uploaded spreadsheets
+            </span>
           </div>
 
           <div className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs">
             <span className="text-[11px] font-medium text-[#858c89] dark:text-[#656e77] uppercase tracking-wider block">
-              Analytics Engine
+              AI Insights Generated
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-sm font-semibold text-[#10a37f] dark:text-[#34d399] flex items-center gap-1.5 mt-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#18864b] dark:bg-[#34d399]" />
-                DuckDB Online
+              <span className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6]">
+                {totalInsights > 0 ? totalInsights : recentAnalyses.length || 0}
+              </span>
+              <span className="text-xs text-[#18864b] dark:text-[#34d399] font-medium flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-[#18864b] dark:text-[#34d399]" />
+                answers
               </span>
             </div>
+            <span className="text-[11px] text-[#858c89] dark:text-[#656e77] mt-1 block">
+              queries resolved by AI agents
+            </span>
           </div>
         </div>
 
-        {/* Continue Where You Left Off (Recent Workspace Card) */}
-        {latestAnalysis && (
-          <div className="p-5 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs space-y-3">
+        {/* Continue Where You Left Off - Multi-Thread Showcase */}
+        {recentAnalyses.length > 0 && (
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#10a37f] dark:text-[#34d399]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>CONTINUE WHERE YOU LEFT OFF</span>
               </div>
               <span className="text-xs text-[#858c89] dark:text-[#656e77]">
-                {new Date(latestAnalysis.updated_at).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                })}
+                {recentAnalyses.length} active discussion{recentAnalyses.length > 1 ? "s" : ""}
               </span>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-base font-semibold text-[#17191c] dark:text-[#f2f4f6]">
-                  {latestAnalysis.title}
-                </h3>
-                <p className="text-xs text-[#5f6663] dark:text-[#9ca5af] mt-0.5 flex items-center gap-2">
-                  <span>
-                    {latestAnalysis.source_id ? "Database" : "Dataset"}:{" "}
-                    {latestSource?.name || latestDataset?.name || "Analytical Source"}
-                  </span>
-                  <span>•</span>
-                  <span>{latestAnalysis.message_count} messages in thread</span>
-                </p>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {recentAnalyses.slice(0, 3).map((analysis) => {
+                const sourceName = analysis.source_id
+                  ? dataSources.find((s) => s.id === analysis.source_id)?.name || "Live Database"
+                  : datasets.find((d) => d.id === analysis.dataset_id)?.name || "Dataset";
 
-              <button
-                onClick={() => {
-                  if (latestAnalysis.source_id) {
-                    router.push(`/workspace/${latestAnalysis.source_id}?type=database`);
-                  } else if (latestAnalysis.dataset_id) {
-                    router.push(`/workspace/${latestAnalysis.dataset_id}`);
-                  }
-                }}
-                className="self-start sm:self-auto py-2 px-4 rounded-lg bg-[#e7f7f1] dark:bg-[#0d2820] hover:bg-[#10a37f] dark:hover:bg-[#10a37f] text-[#10a37f] dark:text-[#34d399] hover:text-white border border-[#bfe7cf] dark:border-[#134230] hover:border-transparent text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <span>Continue analysis</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+                return (
+                  <div
+                    key={analysis.id}
+                    onClick={() => {
+                      if (analysis.source_id) {
+                        router.push(`/workspace/${analysis.source_id}?type=database`);
+                      } else if (analysis.dataset_id) {
+                        router.push(`/workspace/${analysis.dataset_id}`);
+                      }
+                    }}
+                    className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] hover:border-[#10a37f]/50 dark:hover:border-[#10a37f]/50 shadow-xs transition cursor-pointer flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-[11px] text-[#858c89] dark:text-[#656e77] mb-2">
+                        <span className="px-2 py-0.5 rounded-md bg-[#f1f3f2] dark:bg-[#1c2127] text-[#5f6663] dark:text-[#9ca5af] font-medium truncate max-w-[150px]">
+                          {sourceName}
+                        </span>
+                        <span>
+                          {new Date(analysis.updated_at).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-semibold text-[#17191c] dark:text-[#f2f4f6] group-hover:text-[#10a37f] dark:group-hover:text-[#34d399] transition line-clamp-2">
+                        {analysis.title}
+                      </h3>
+                    </div>
+
+                    <div className="pt-3 mt-3 border-t border-[#f1f3f2] dark:border-[#20252b] flex items-center justify-between text-xs">
+                      <span className="text-[#858c89] dark:text-[#656e77] text-[11px] flex items-center gap-1">
+                        <MessageSquare className="w-3 h-3" />
+                        {analysis.message_count} messages
+                      </span>
+                      <span className="text-[#10a37f] dark:text-[#34d399] font-medium flex items-center gap-1 text-[11px] group-hover:translate-x-0.5 transition-transform">
+                        <span>Resume</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* Datasets Section */}
+        {/* Data Sources Section */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-[#17191c] dark:text-[#f2f4f6]">
-                All Datasets
+                Your Data Sources
               </h2>
               <p className="text-xs text-[#5f6663] dark:text-[#9ca5af]">
-                Click any dataset to inspect its schema and preview data, or click Analyze to ask AI questions.
+                Spreadsheets and live databases connected to Ask.It AI for instant querying and automated charts.
               </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setIsUploadOpen(true)}
+                className="py-2 px-3.5 rounded-lg bg-[#10a37f] hover:bg-[#0b8f70] text-white text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload Spreadsheet</span>
+              </button>
+              <button
+                onClick={() => setIsConnectDbOpen(true)}
+                className="py-2 px-3.5 rounded-lg bg-white dark:bg-[#161a1f] hover:bg-[#f7f8f8] dark:hover:bg-[#1c2127] text-[#17191c] dark:text-[#f2f4f6] border border-[#e6e8e7] dark:border-[#20252b] text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <Database className="w-3.5 h-3.5" />
+                <span>Connect Live DB</span>
+              </button>
             </div>
           </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useDatasetStore } from "@/store/useDatasetStore";
@@ -166,6 +166,21 @@ function WorkspaceDatasetContent() {
       isCurrent = false;
     };
   }, [datasetId, isDatabase, fetchInitialChats]);
+
+  // Handle optional pre-filled query param from dashboard omnibar (?q=...)
+  const queryParamHandledRef = useRef(false);
+  useEffect(() => {
+    const queryParam = searchParams.get("q");
+    if (queryParam && selectedDataset && !isQuerying && !queryParamHandledRef.current) {
+      queryParamHandledRef.current = true;
+      // Clear q param from URL without reloading
+      const url = new URL(window.location.href);
+      url.searchParams.delete("q");
+      window.history.replaceState({}, "", url.toString());
+
+      handleQuery(queryParam);
+    }
+  }, [selectedDataset, searchParams, isQuerying]);
 
   const handleLoadOlder = () => {
     if (!datasetId) return;
