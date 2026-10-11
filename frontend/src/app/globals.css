@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Surface & Background */
   --background: #ffffff;
@@ -41,6 +43,47 @@
   --ring: #10a37f;
 }
 
+.dark {
+  /* Surface & Background */
+  --background: #0c0e10;
+  --foreground: #f2f4f6;
+
+  --surface: #121518;
+  --surface-subtle: #0c0e10;
+  --surface-muted: #161a1f;
+  --surface-elevated: #1a1f26;
+
+  /* Borders */
+  --border: #20252b;
+  --border-strong: #2c333b;
+
+  /* Typography */
+  --text-primary: #f2f4f6;
+  --text-secondary: #9ca5af;
+  --text-muted: #656e77;
+
+  /* Brand Accent */
+  --brand: #10a37f;
+  --brand-hover: #34d399;
+  --brand-soft: #0d2820;
+  --brand-foreground: #ffffff;
+
+  /* Semantic Feedback */
+  --success: #34d399;
+  --success-soft: #0b261b;
+
+  --warning: #fbbf24;
+  --warning-soft: #2e2307;
+
+  --danger: #f87171;
+  --danger-soft: #2e0e11;
+
+  --info: #60a5fa;
+  --info-soft: #0d2038;
+
+  --ring: #34d399;
+}
+
 body {
   background-color: var(--surface-subtle);
   color: var(--text-primary);
@@ -72,5 +115,22 @@ body {
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #aab0ad;
+}
+
+/* Dark mode custom scrollbars */
+.dark .custom-scrollbar {
+  scrollbar-color: #2c333b #121518;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-track {
+  background: #121518;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #2c333b;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3f4752;
 }
 

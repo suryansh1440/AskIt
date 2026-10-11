@@ -78,18 +78,18 @@ export default function RegisterForm() {
         <Link href="/" className="inline-block mb-6">
           <AskItLogo height={32} className="h-8 w-auto hover:opacity-90 transition" />
         </Link>
-        <h1 className="text-2xl font-semibold text-[#17191c] tracking-tight">
+        <h1 className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6] tracking-tight">
           Create your account
         </h1>
-        <p className="text-sm text-[#5f6663] mt-1.5 leading-relaxed">
+        <p className="text-sm text-[#5f6663] dark:text-[#9ca5af] mt-1.5 leading-relaxed">
           Start exploring your datasets and databases with natural language AI.
         </p>
       </div>
 
       {/* Error notification */}
       {error && (
-        <div className="mb-5 p-3.5 rounded-xl bg-[#fdebed] border border-[#fbd5d9] text-[#c63b43] text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
-          <AlertCircle className="w-4 h-4 shrink-0 text-[#c63b43]" />
+        <div className="mb-5 p-3.5 rounded-xl bg-[#fdebed] dark:bg-[#2c1416] border border-[#fbd5d9] dark:border-[#4d1f23] text-[#c63b43] dark:text-[#f87171] text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
+          <AlertCircle className="w-4 h-4 shrink-0 text-[#c63b43] dark:text-[#f87171]" />
           <span className="leading-relaxed">{error}</span>
         </div>
       )}
@@ -97,52 +97,52 @@ export default function RegisterForm() {
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-[#17191c] mb-1.5">
-            Full Name <span className="text-[#858c89] font-normal">(optional)</span>
+          <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1.5">
+            Full Name <span className="text-[#858c89] dark:text-[#9ca5af] font-normal">(optional)</span>
           </label>
           <div className="relative">
-            <User className="w-4 h-4 text-[#858c89] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <User className="w-4 h-4 text-[#858c89] dark:text-[#9ca5af] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={nameInputRef}
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Elena Rostova"
-              className="w-full bg-white border border-[#dce0de] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-[#17191c] placeholder-[#858c89] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
+              className="w-full bg-white dark:bg-[#161a1f] border border-[#dce0de] dark:border-[#2c333b] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-[#17191c] dark:text-[#f2f4f6] placeholder-[#858c89] dark:placeholder-[#656e77] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-[#17191c] mb-1.5">
+          <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1.5">
             Work Email
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-[#858c89] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="w-4 h-4 text-[#858c89] dark:text-[#9ca5af] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="elena@company.com"
-              className="w-full bg-white border border-[#dce0de] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-[#17191c] placeholder-[#858c89] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
+              className="w-full bg-white dark:bg-[#161a1f] border border-[#dce0de] dark:border-[#2c333b] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-[#17191c] dark:text-[#f2f4f6] placeholder-[#858c89] dark:placeholder-[#656e77] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
             />
           </div>
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-medium text-[#17191c]">
+            <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6]">
               Password
             </label>
             {password.length > 0 && (
-              <span className="text-[11px] font-medium text-[#5f6663]">
-                Strength: <span className="font-semibold text-[#17191c]">{strengthLabels[strengthScore - 1] || "Weak"}</span>
+              <span className="text-[11px] font-medium text-[#5f6663] dark:text-[#9ca5af]">
+                Strength: <span className="font-semibold text-[#17191c] dark:text-[#f2f4f6]">{strengthLabels[strengthScore - 1] || "Weak"}</span>
               </span>
             )}
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 text-[#858c89] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="w-4 h-4 text-[#858c89] dark:text-[#9ca5af] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type={showPassword ? "text" : "password"}
               required
@@ -152,12 +152,12 @@ export default function RegisterForm() {
               onKeyDown={handleKeyDown}
               onKeyUp={handleKeyDown}
               placeholder="••••••••"
-              className="w-full bg-white border border-[#dce0de] rounded-xl pl-10 pr-10 py-2.5 text-sm text-[#17191c] placeholder-[#858c89] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
+              className="w-full bg-white dark:bg-[#161a1f] border border-[#dce0de] dark:border-[#2c333b] rounded-xl pl-10 pr-10 py-2.5 text-sm text-[#17191c] dark:text-[#f2f4f6] placeholder-[#858c89] dark:placeholder-[#656e77] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#858c89] hover:text-[#5f6663] p-1 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#858c89] dark:text-[#9ca5af] hover:text-[#5f6663] dark:hover:text-[#f2f4f6] p-1 cursor-pointer"
               title={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -168,18 +168,18 @@ export default function RegisterForm() {
           {password.length > 0 && (
             <div className="mt-2 space-y-2">
               <div className="grid grid-cols-3 gap-1.5 h-1.5">
-                <div className={`rounded-full transition-colors ${strengthScore >= 1 ? strengthColors[strengthScore - 1] : "bg-[#e6e8e7]"}`} />
-                <div className={`rounded-full transition-colors ${strengthScore >= 2 ? strengthColors[strengthScore - 1] : "bg-[#e6e8e7]"}`} />
-                <div className={`rounded-full transition-colors ${strengthScore >= 3 ? strengthColors[strengthScore - 1] : "bg-[#e6e8e7]"}`} />
+                <div className={`rounded-full transition-colors ${strengthScore >= 1 ? strengthColors[strengthScore - 1] : "bg-[#e6e8e7] dark:bg-[#20252b]"}`} />
+                <div className={`rounded-full transition-colors ${strengthScore >= 2 ? strengthColors[strengthScore - 1] : "bg-[#e6e8e7] dark:bg-[#20252b]"}`} />
+                <div className={`rounded-full transition-colors ${strengthScore >= 3 ? strengthColors[strengthScore - 1] : "bg-[#e6e8e7] dark:bg-[#20252b]"}`} />
               </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5f6663]">
-                <span className={`flex items-center gap-1 ${hasMinLength ? "text-[#18864b] font-medium" : "text-[#858c89]"}`}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5f6663] dark:text-[#9ca5af]">
+                <span className={`flex items-center gap-1 ${hasMinLength ? "text-[#18864b] dark:text-[#34d399] font-medium" : "text-[#858c89] dark:text-[#9ca5af]"}`}>
                   <Check className="w-3 h-3" /> 8+ chars
                 </span>
-                <span className={`flex items-center gap-1 ${hasNumberOrSpecial ? "text-[#18864b] font-medium" : "text-[#858c89]"}`}>
+                <span className={`flex items-center gap-1 ${hasNumberOrSpecial ? "text-[#18864b] dark:text-[#34d399] font-medium" : "text-[#858c89] dark:text-[#9ca5af]"}`}>
                   <Check className="w-3 h-3" /> Number or symbol
                 </span>
-                <span className={`flex items-center gap-1 ${hasUpper ? "text-[#18864b] font-medium" : "text-[#858c89]"}`}>
+                <span className={`flex items-center gap-1 ${hasUpper ? "text-[#18864b] dark:text-[#34d399] font-medium" : "text-[#858c89] dark:text-[#9ca5af]"}`}>
                   <Check className="w-3 h-3" /> Uppercase letter
                 </span>
               </div>
@@ -187,7 +187,7 @@ export default function RegisterForm() {
           )}
 
           {capsLockActive && (
-            <p className="text-[11px] text-[#b8741a] mt-1 flex items-center gap-1 font-medium">
+            <p className="text-[11px] text-[#b8741a] dark:text-[#f5a742] mt-1 flex items-center gap-1 font-medium">
               <span>⚠️ Caps Lock is on</span>
             </p>
           )}
@@ -213,16 +213,16 @@ export default function RegisterForm() {
       </form>
 
       {/* Terms Notice */}
-      <p className="mt-4 text-[11px] text-[#858c89] text-center leading-relaxed">
+      <p className="mt-4 text-[11px] text-[#858c89] dark:text-[#9ca5af] text-center leading-relaxed">
         By creating an account, you agree to AskIt&apos;s Terms of Service and Privacy Policy.
       </p>
 
       {/* Footer */}
-      <div className="mt-6 pt-6 border-t border-[#e6e8e7] text-center text-xs text-[#5f6663]">
+      <div className="mt-6 pt-6 border-t border-[#e6e8e7] dark:border-[#20252b] text-center text-xs text-[#5f6663] dark:text-[#9ca5af]">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-medium text-[#10a37f] hover:underline"
+          className="font-medium text-[#10a37f] dark:text-[#34d399] hover:underline"
         >
           Sign in
         </Link>

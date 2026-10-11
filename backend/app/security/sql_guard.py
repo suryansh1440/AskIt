@@ -114,6 +114,10 @@ class SQLGuard:
                         f"Statement type '{type(node).__name__}' is not allowed.",
                     )
 
+            # Block unsupplied parameter placeholders (?, $1, :name)
+            if isinstance(node, exp.Placeholder):
+                return False, "Query contains unsupplied parameter placeholders ('?'). All queries must use explicit values or GROUP BY."
+
             # Block dangerous functions
             if hasattr(node, "name") and str(node.name).lower() in BLOCKED_STORAGE_FUNCTIONS:
                 return False, f"Direct storage function '{node.name}' is blocked."

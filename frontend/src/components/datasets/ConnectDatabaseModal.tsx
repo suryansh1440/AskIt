@@ -125,25 +125,25 @@ export function ConnectDatabaseModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-[#e6e8e7] overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="w-full max-w-lg bg-white dark:bg-[#121518] rounded-2xl shadow-xl border border-[#e6e8e7] dark:border-[#20252b] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-6 py-4.5 border-b border-[#f1f3f2] flex items-center justify-between">
+        <div className="px-6 py-4.5 border-b border-[#f1f3f2] dark:border-[#20252b] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#e7f7f1] text-[#10a37f] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#e7f7f1] dark:bg-[#0d2820] text-[#10a37f] dark:text-[#34d399] flex items-center justify-center">
               <Database className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#17191c]">
+              <h2 className="text-sm font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                 Connect Live Database
               </h2>
-              <p className="text-[11px] text-[#5f6663]">
+              <p className="text-[11px] text-[#5f6663] dark:text-[#9ca5af]">
                 Connect external PostgreSQL or MySQL databases for direct querying
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-[#858c89] hover:text-[#17191c] hover:bg-[#f7f8f8] transition cursor-pointer"
+            className="p-1 rounded-lg text-[#858c89] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6] hover:bg-[#f7f8f8] dark:hover:bg-[#161a1f] transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -153,7 +153,7 @@ export function ConnectDatabaseModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
           {/* Engine Selection */}
           <div>
-            <label className="block text-xs font-semibold text-[#17191c] mb-1.5">
+            <label className="block text-xs font-semibold text-[#17191c] dark:text-[#f2f4f6] mb-1.5">
               Database Engine
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -162,14 +162,14 @@ export function ConnectDatabaseModal({
                 onClick={() => handleTypeChange("postgresql")}
                 className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium transition cursor-pointer ${
                   sourceType === "postgresql"
-                    ? "border-[#10a37f] bg-[#e7f7f1]/50 text-[#10a37f] ring-1 ring-[#10a37f]"
-                    : "border-[#e6e8e7] bg-[#f7f8f8] text-[#5f6663] hover:text-[#17191c]"
+                    ? "border-[#10a37f] bg-[#e7f7f1]/50 dark:bg-[#0d2820] text-[#10a37f] dark:text-[#34d399] ring-1 ring-[#10a37f]"
+                    : "border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#5f6663] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6]"
                 }`}
               >
                 <Server className="w-4 h-4 shrink-0" />
                 <div className="text-left">
                   <div className="font-semibold leading-tight">PostgreSQL</div>
-                  <div className="text-[10px] text-[#858c89]">Port 5432 / asyncpg</div>
+                  <div className="text-[10px] text-[#858c89] dark:text-[#656e77]">Port 5432 / asyncpg</div>
                 </div>
               </button>
 
@@ -178,14 +178,14 @@ export function ConnectDatabaseModal({
                 onClick={() => handleTypeChange("mysql")}
                 className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium transition cursor-pointer ${
                   sourceType === "mysql"
-                    ? "border-[#10a37f] bg-[#e7f7f1]/50 text-[#10a37f] ring-1 ring-[#10a37f]"
-                    : "border-[#e6e8e7] bg-[#f7f8f8] text-[#5f6663] hover:text-[#17191c]"
+                    ? "border-[#10a37f] bg-[#e7f7f1]/50 dark:bg-[#0d2820] text-[#10a37f] dark:text-[#34d399] ring-1 ring-[#10a37f]"
+                    : "border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#5f6663] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6]"
                 }`}
               >
                 <Database className="w-4 h-4 shrink-0" />
                 <div className="text-left">
                   <div className="font-semibold leading-tight">MySQL</div>
-                  <div className="text-[10px] text-[#858c89]">Port 3306 / aiomysql</div>
+                  <div className="text-[10px] text-[#858c89] dark:text-[#656e77]">Port 3306 / aiomysql</div>
                 </div>
               </button>
             </div>
@@ -193,7 +193,7 @@ export function ConnectDatabaseModal({
 
           {/* Connection Name */}
           <div>
-            <label className="block text-xs font-medium text-[#17191c] mb-1">
+            <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1">
               Display Name
             </label>
             <input
@@ -201,7 +201,7 @@ export function ConnectDatabaseModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Production Analytics DB"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] bg-[#f7f8f8] focus:bg-white focus:border-[#10a37f] focus:outline-none transition"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#17191c] dark:text-[#f2f4f6] focus:bg-white dark:focus:bg-[#1c2127] focus:border-[#10a37f] focus:outline-none transition"
               required
             />
           </div>
@@ -209,7 +209,7 @@ export function ConnectDatabaseModal({
           {/* Host & Port */}
           <div className="grid grid-cols-3 gap-2.5">
             <div className="col-span-2">
-              <label className="block text-xs font-medium text-[#17191c] mb-1">
+              <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1">
                 Host / IP
               </label>
               <input
@@ -217,19 +217,19 @@ export function ConnectDatabaseModal({
                 value={host}
                 onChange={(e) => setHost(e.target.value)}
                 placeholder="localhost or 127.0.0.1"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] bg-[#f7f8f8] focus:bg-white focus:border-[#10a37f] focus:outline-none transition font-mono"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#17191c] dark:text-[#f2f4f6] focus:bg-white dark:focus:bg-[#1c2127] focus:border-[#10a37f] focus:outline-none transition font-mono"
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#17191c] mb-1">
+              <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1">
                 Port
               </label>
               <input
                 type="number"
                 value={port}
                 onChange={(e) => setPort(Number(e.target.value))}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] bg-[#f7f8f8] focus:bg-white focus:border-[#10a37f] focus:outline-none transition font-mono"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#17191c] dark:text-[#f2f4f6] focus:bg-white dark:focus:bg-[#1c2127] focus:border-[#10a37f] focus:outline-none transition font-mono"
                 required
               />
             </div>
@@ -237,7 +237,7 @@ export function ConnectDatabaseModal({
 
           {/* Database Name */}
           <div>
-            <label className="block text-xs font-medium text-[#17191c] mb-1">
+            <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1">
               Database Name
             </label>
             <input
@@ -245,7 +245,7 @@ export function ConnectDatabaseModal({
               value={database}
               onChange={(e) => setDatabase(e.target.value)}
               placeholder="e.g. analytics_db"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] bg-[#f7f8f8] focus:bg-white focus:border-[#10a37f] focus:outline-none transition font-mono"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#17191c] dark:text-[#f2f4f6] focus:bg-white dark:focus:bg-[#1c2127] focus:border-[#10a37f] focus:outline-none transition font-mono"
               required
             />
           </div>
@@ -253,7 +253,7 @@ export function ConnectDatabaseModal({
           {/* Username & Password */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-medium text-[#17191c] mb-1">
+              <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1">
                 Username
               </label>
               <input
@@ -261,12 +261,12 @@ export function ConnectDatabaseModal({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="readonly_user"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] bg-[#f7f8f8] focus:bg-white focus:border-[#10a37f] focus:outline-none transition font-mono"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#17191c] dark:text-[#f2f4f6] focus:bg-white dark:focus:bg-[#1c2127] focus:border-[#10a37f] focus:outline-none transition font-mono"
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#17191c] mb-1">
+              <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1">
                 Password
               </label>
               <div className="relative">
@@ -275,13 +275,13 @@ export function ConnectDatabaseModal({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3 py-2 pr-9 text-xs rounded-lg border border-[#e6e8e7] bg-[#f7f8f8] focus:bg-white focus:border-[#10a37f] focus:outline-none transition font-mono"
+                  className="w-full px-3 py-2 pr-9 text-xs rounded-lg border border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#17191c] dark:text-[#f2f4f6] focus:bg-white dark:focus:bg-[#1c2127] focus:border-[#10a37f] focus:outline-none transition font-mono"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#858c89] hover:text-[#17191c] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#858c89] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6] cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="w-3.5 h-3.5" />
@@ -294,7 +294,7 @@ export function ConnectDatabaseModal({
           </div>
 
           {/* Security Banner */}
-          <div className="p-3 rounded-xl bg-[#f7f8f8] border border-[#e6e8e7] flex items-start gap-2 text-[11px] text-[#5f6663]">
+          <div className="p-3 rounded-xl bg-[#f7f8f8] dark:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b] flex items-start gap-2 text-[11px] text-[#5f6663] dark:text-[#9ca5af]">
             <Shield className="w-3.5 h-3.5 text-[#10a37f] shrink-0 mt-0.5" />
             <p>
               Credentials are encrypted with <strong>AES-256 (Fernet)</strong> before storage. AskIt enforces read-only queries with SQLGuard.
@@ -306,8 +306,8 @@ export function ConnectDatabaseModal({
             <div
               className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
                 testResult.success
-                  ? "bg-[#eaf7ef] border-[#bfe7cf] text-[#18864b]"
-                  : "bg-[#fdebed] border-[#fbd5d9] text-[#c63b43]"
+                  ? "bg-[#eaf7ef] dark:bg-[#0d2820] border-[#bfe7cf] dark:border-[#134230] text-[#18864b] dark:text-[#34d399]"
+                  : "bg-[#fdebed] dark:bg-[#381418] border-[#fbd5d9] dark:border-[#5a1a20] text-[#c63b43] dark:text-[#f87171]"
               }`}
             >
               {testResult.success ? (
@@ -321,19 +321,19 @@ export function ConnectDatabaseModal({
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-[#fdebed] border border-[#fbd5d9] text-[#c63b43] text-xs flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-[#fdebed] dark:bg-[#381418] border border-[#fbd5d9] dark:border-[#5a1a20] text-[#c63b43] dark:text-[#f87171] text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span className="truncate">{errorMessage}</span>
             </div>
           )}
 
           {/* Action Buttons */}
-          <div className="pt-2 flex items-center justify-between gap-3 border-t border-[#f1f3f2]">
+          <div className="pt-2 flex items-center justify-between gap-3 border-t border-[#f1f3f2] dark:border-[#20252b]">
             <button
               type="button"
               onClick={handleTestConnection}
               disabled={isTesting || isSubmitting}
-              className="py-2 px-3.5 rounded-lg border border-[#e6e8e7] hover:bg-[#f7f8f8] text-xs font-medium text-[#17191c] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="py-2 px-3.5 rounded-lg border border-[#e6e8e7] dark:border-[#20252b] hover:bg-[#f7f8f8] dark:hover:bg-[#161a1f] text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {isTesting ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#10a37f]" />
@@ -347,7 +347,7 @@ export function ConnectDatabaseModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="py-2 px-3 rounded-lg text-xs font-medium text-[#5f6663] hover:text-[#17191c] hover:bg-[#f7f8f8] transition cursor-pointer"
+                className="py-2 px-3 rounded-lg text-xs font-medium text-[#5f6663] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6] hover:bg-[#f7f8f8] dark:hover:bg-[#161a1f] transition cursor-pointer"
               >
                 Cancel
               </button>

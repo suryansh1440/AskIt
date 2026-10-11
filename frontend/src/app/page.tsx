@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import AskItLogo from "@/components/common/AskItLogo";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import HeroSection from "@/components/home/HeroSection";
 import BentoGrid from "@/components/home/BentoGrid";
 import WorkflowStepper from "@/components/home/WorkflowStepper";
@@ -15,18 +16,19 @@ export default function Home() {
   const { user, isLoading } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#ffffff] text-[#17191c] flex flex-col font-sans selection:bg-[#e7f7f1] selection:text-[#10a37f]">
+    <div className="min-h-screen bg-[#ffffff] dark:bg-[#0c0e10] text-[#17191c] dark:text-[#f2f4f6] flex flex-col font-sans selection:bg-[#e7f7f1] selection:text-[#10a37f]">
       {/* Top Header */}
-      <header className="border-b border-[#e6e8e7] bg-[#ffffff]/90 backdrop-blur-md sticky top-0 z-40">
+      <header className="border-b border-[#e6e8e7] dark:border-[#20252b] bg-[#ffffff]/90 dark:bg-[#0c0e10]/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <AskItLogo height={28} className="h-7 w-auto" />
-            <span className="text-xs text-[#858c89] hidden sm:inline-block border-l border-[#e6e8e7] pl-3 ml-0.5">
+            <span className="text-xs text-[#858c89] dark:text-[#9ca5af] hidden sm:inline-block border-l border-[#e6e8e7] dark:border-[#20252b] pl-3 ml-0.5">
               Analytics Platform
             </span>
           </div>
 
           <div className="flex items-center gap-3 text-xs">
+            <ThemeToggle />
             {!isLoading && user ? (
               <Link
                 href="/dashboard"
@@ -38,7 +40,7 @@ export default function Home() {
               <>
                 <Link
                   href="/login"
-                  className="py-1.5 px-3 rounded-md text-[#5f6663] hover:text-[#17191c] font-medium transition-colors"
+                  className="py-1.5 px-3 rounded-md text-[#5f6663] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6] font-medium transition-colors"
                 >
                   Sign in
                 </Link>

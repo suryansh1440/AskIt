@@ -11,7 +11,7 @@ export default function WorkspaceLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#f7f8f8]">
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#f7f8f8] dark:bg-[#0c0e10] transition-colors">
       {/* 1. Persistent Shared Navbar */}
       <Navbar />
 
@@ -20,7 +20,7 @@ export default function WorkspaceLayout({
         {/* Contextual Dataset Sidebar - persists across dataset route switches */}
         <Suspense
           fallback={
-            <div className="w-68 h-full bg-white border-r border-[#e6e8e7] flex items-center justify-center">
+            <div className="w-68 h-full bg-white dark:bg-[#121518] border-r border-[#e6e8e7] dark:border-[#20252b] flex items-center justify-center">
               <Loader2 className="w-4 h-4 animate-spin text-[#10a37f]" />
             </div>
           }
@@ -32,7 +32,7 @@ export default function WorkspaceLayout({
         <main className="flex-1 flex flex-col overflow-hidden">
           <Suspense
             fallback={
-              <div className="flex-1 flex items-center justify-center text-xs text-[#5f6663]">
+              <div className="flex-1 flex items-center justify-center text-xs text-[#5f6663] dark:text-[#9ca5af]">
                 <Loader2 className="w-4 h-4 animate-spin text-[#10a37f] mr-2" />
                 <span>Loading workspace...</span>
               </div>

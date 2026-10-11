@@ -76,17 +76,17 @@ export default function IntegrationsGrid() {
   ];
 
   return (
-    <section id="integrations" className="py-20 px-6 max-w-6xl mx-auto w-full border-t border-[#e6e8e7]">
+    <section id="integrations" className="py-20 px-6 max-w-6xl mx-auto w-full border-t border-[#e6e8e7] dark:border-[#20252b]">
       {/* Section Header */}
       <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f1f3f2] border border-[#e6e8e7] text-[#5f6663] text-xs font-medium">
-          <Layers className="w-3.5 h-3.5 text-[#10a37f]" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f1f3f2] dark:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b] text-[#5f6663] dark:text-[#9ca5af] text-xs font-medium">
+          <Layers className="w-3.5 h-3.5 text-[#10a37f] dark:text-[#34d399]" />
           <span>Ecosystem & Engines</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl font-semibold text-[#17191c] tracking-tight">
+        <h2 className="text-3xl sm:text-4xl font-semibold text-[#17191c] dark:text-[#f2f4f6] tracking-tight">
           Native connectors for your entire data stack.
         </h2>
-        <p className="text-sm sm:text-base text-[#5f6663] leading-relaxed">
+        <p className="text-sm sm:text-base text-[#5f6663] dark:text-[#9ca5af] leading-relaxed">
           From flat spreadsheets to distributed production clusters, AskIt interfaces directly without brittle transformations.
         </p>
       </div>
@@ -98,7 +98,7 @@ export default function IntegrationsGrid() {
           return (
             <div
               key={item.name}
-              className="p-5 rounded-2xl bg-white border border-[#e6e8e7] hover:border-[#10a37f]/40 hover:shadow-[0_4px_20px_rgb(0,0,0,0.04)] transition-all duration-300 flex flex-col justify-between"
+              className="p-5 rounded-2xl bg-white dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] hover:border-[#10a37f]/40 dark:hover:border-[#10a37f]/40 hover:shadow-[0_4px_20px_rgb(0,0,0,0.04)] transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-3.5">
@@ -110,13 +110,13 @@ export default function IntegrationsGrid() {
                   </span>
                 </div>
 
-                <h3 className="text-sm font-semibold text-[#17191c]">
+                <h3 className="text-sm font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                   {item.name}
                 </h3>
-                <p className="text-[11px] font-medium text-[#858c89] mt-0.5">
+                <p className="text-[11px] font-medium text-[#858c89] dark:text-[#9ca5af] mt-0.5">
                   {item.role}
                 </p>
-                <p className="text-xs text-[#5f6663] mt-2 leading-relaxed">
+                <p className="text-xs text-[#5f6663] dark:text-[#9ca5af] mt-2 leading-relaxed">
                   {item.description}
                 </p>
               </div>

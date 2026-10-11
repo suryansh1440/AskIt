@@ -48,7 +48,7 @@ export function DataSourceCard({
   return (
     <div
       onClick={() => onViewSchema(source)}
-      className="group bg-white rounded-xl border border-[#e6e8e7] hover:border-[#10a37f]/50 hover:shadow-sm transition-all p-5 flex flex-col justify-between cursor-pointer relative"
+      className="group bg-white dark:bg-[#121518] rounded-xl border border-[#e6e8e7] dark:border-[#20252b] hover:border-[#10a37f]/50 dark:hover:border-[#10a37f]/50 hover:shadow-sm transition-all p-5 flex flex-col justify-between cursor-pointer relative"
     >
       <div>
         {/* Header: Icon, Name, Type, Status */}
@@ -57,21 +57,21 @@ export function DataSourceCard({
             <div
               className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                 isPostgres
-                  ? "bg-[#ebf3ff] text-[#2c6ecb]"
-                  : "bg-[#fff2e8] text-[#e06612]"
+                  ? "bg-[#ebf3ff] dark:bg-[#0d1d36] text-[#2c6ecb] dark:text-[#60a5fa]"
+                  : "bg-[#fff2e8] dark:bg-[#331c0e] text-[#e06612] dark:text-[#f97316]"
               }`}
             >
               <Database className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <h3
-                className="text-sm font-semibold text-[#17191c] group-hover:text-[#10a37f] transition-colors truncate"
+                className="text-sm font-semibold text-[#17191c] dark:text-[#f2f4f6] group-hover:text-[#10a37f] dark:group-hover:text-[#34d399] transition-colors truncate"
                 title={source.name}
               >
                 {source.name}
               </h3>
               <p
-                className="text-xs text-[#858c89] truncate"
+                className="text-xs text-[#858c89] dark:text-[#9ca5af] truncate"
                 title={`${source.database_name} @ ${source.host}`}
               >
                 {source.database_name} @ {source.host}:{source.port}
@@ -82,8 +82,8 @@ export function DataSourceCard({
           <div
             className={`px-2 py-0.5 rounded-full text-[11px] font-medium flex items-center gap-1 shrink-0 ${
               isConnected
-                ? "bg-[#eaf7ef] text-[#18864b] border border-[#bfe7cf]"
-                : "bg-[#fdebed] text-[#c63b43] border border-[#fbd5d9]"
+                ? "bg-[#eaf7ef] dark:bg-[#0d2820] text-[#18864b] dark:text-[#34d399] border border-[#bfe7cf] dark:border-[#134230]"
+                : "bg-[#fdebed] dark:bg-[#381418] text-[#c63b43] dark:text-[#f87171] border border-[#fbd5d9] dark:border-[#5a1a20]"
             }`}
           >
             {isConnected ? (
@@ -101,17 +101,17 @@ export function DataSourceCard({
         </div>
 
         {/* Engine and Connection info */}
-        <div className="grid grid-cols-2 gap-2 my-3.5 p-2.5 rounded-lg bg-[#f7f8f8] text-xs">
+        <div className="grid grid-cols-2 gap-2 my-3.5 p-2.5 rounded-lg bg-[#f7f8f8] dark:bg-[#161a1f] text-xs">
           <div>
-            <span className="text-[11px] text-[#858c89] block">Engine</span>
-            <span className="font-medium text-[#17191c] flex items-center gap-1 mt-0.5 capitalize">
-              <Server className="w-3.5 h-3.5 text-[#858c89]" />
+            <span className="text-[11px] text-[#858c89] dark:text-[#9ca5af] block">Engine</span>
+            <span className="font-medium text-[#17191c] dark:text-[#f2f4f6] flex items-center gap-1 mt-0.5 capitalize">
+              <Server className="w-3.5 h-3.5 text-[#858c89] dark:text-[#656e77]" />
               {source.source_type}
             </span>
           </div>
           <div>
-            <span className="text-[11px] text-[#858c89] block">User</span>
-            <span className="font-medium text-[#17191c] truncate block mt-0.5 font-mono text-[11px]">
+            <span className="text-[11px] text-[#858c89] dark:text-[#9ca5af] block">User</span>
+            <span className="font-medium text-[#17191c] dark:text-[#f2f4f6] truncate block mt-0.5 font-mono text-[11px]">
               {source.username}
             </span>
           </div>
@@ -119,7 +119,7 @@ export function DataSourceCard({
       </div>
 
       {/* Footer Info & Action CTAs */}
-      <div className="pt-3 border-t border-[#f1f3f2] flex items-center justify-between text-xs gap-2">
+      <div className="pt-3 border-t border-[#f1f3f2] dark:border-[#20252b] flex items-center justify-between text-xs gap-2">
         <span className="text-[#858c89] flex items-center gap-1 text-[11px] shrink-0">
           <Calendar className="w-3 h-3" />
           {formatDate(source.created_at)}
@@ -132,7 +132,7 @@ export function DataSourceCard({
                 e.stopPropagation();
                 router.push(`/workspace/${source.id}?type=database`);
               }}
-              className="py-1 px-2.5 rounded-md bg-[#e7f7f1] hover:bg-[#10a37f] text-[#10a37f] hover:text-white border border-[#bfe7cf] hover:border-transparent text-xs font-medium transition flex items-center gap-1 cursor-pointer"
+              className="py-1 px-2.5 rounded-md bg-[#e7f7f1] dark:bg-[#0d2820] hover:bg-[#10a37f] dark:hover:bg-[#10a37f] text-[#10a37f] dark:text-[#34d399] hover:text-white dark:hover:text-white border border-[#bfe7cf] dark:border-[#134230] hover:border-transparent text-xs font-medium transition flex items-center gap-1 cursor-pointer"
               title="Launch AI Workspace"
             >
               <Sparkles className="w-3 h-3" />
@@ -145,7 +145,7 @@ export function DataSourceCard({
               e.stopPropagation();
               onViewSchema(source);
             }}
-            className="py-1 px-2.5 rounded-md bg-white hover:bg-[#f7f8f8] text-[#5f6663] hover:text-[#17191c] border border-[#e6e8e7] text-xs font-medium transition flex items-center gap-1 cursor-pointer"
+            className="py-1 px-2.5 rounded-md bg-white dark:bg-[#161a1f] hover:bg-[#f7f8f8] dark:hover:bg-[#1f242b] text-[#5f6663] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6] border border-[#e6e8e7] dark:border-[#20252b] text-xs font-medium transition flex items-center gap-1 cursor-pointer"
             title="Inspect Database Schema"
           >
             <Table className="w-3 h-3" />
@@ -157,7 +157,7 @@ export function DataSourceCard({
               e.stopPropagation();
               onDelete(source);
             }}
-            className="p-1.5 rounded-md text-[#858c89] hover:text-[#c63b43] hover:bg-[#fdebed] transition cursor-pointer"
+            className="p-1.5 rounded-md text-[#858c89] dark:text-[#9ca5af] hover:text-[#c63b43] dark:hover:text-[#f87171] hover:bg-[#fdebed] dark:hover:bg-[#381418] transition cursor-pointer"
             title="Delete database connection"
           >
             <Trash2 className="w-3.5 h-3.5" />

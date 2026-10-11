@@ -33,18 +33,18 @@ export default function MarkdownText({
                 <button
                   type="button"
                   onClick={() => onSelectPrompt(item.text)}
-                  className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f0f9f5] hover:bg-[#e7f7f1] border border-[#bfe7cf] text-xs font-medium text-[#10a37f] transition shadow-2xs cursor-pointer text-left"
+                  className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f0f9f5] dark:bg-[#0d2820] hover:bg-[#e7f7f1] dark:hover:bg-[#134230] border border-[#bfe7cf] dark:border-[#1e5842] text-xs font-medium text-[#10a37f] dark:text-[#34d399] transition shadow-2xs cursor-pointer text-left"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#10a37f] shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#10a37f] dark:text-[#34d399] shrink-0" />
                   <span className="group-hover:underline">{item.text}</span>
-                  <ArrowRight className="w-3 h-3 text-[#10a37f] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                  <ArrowRight className="w-3 h-3 text-[#10a37f] dark:text-[#34d399] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                 </button>
               </li>
             );
           }
 
           return (
-            <li key={idx} className="flex items-start gap-2 text-xs text-[#2e3338] leading-relaxed">
+            <li key={idx} className="flex items-start gap-2 text-xs text-[#2e3338] dark:text-[#c4cbd4] leading-relaxed">
               <span className="w-1.5 h-1.5 rounded-full bg-[#10a37f] shrink-0 mt-1.5" />
               <div>{renderFormattedInline(item.text)}</div>
             </li>
@@ -72,8 +72,8 @@ export default function MarkdownText({
       flushList(`section-before-${index}`);
       inSuggestedSection = true;
       elements.push(
-        <div key={index} className="pt-2 pb-1 text-xs font-semibold text-[#17191c] flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-[#10a37f]" />
+        <div key={index} className="pt-2 pb-1 text-xs font-semibold text-[#17191c] dark:text-[#f2f4f6] flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-[#10a37f] dark:text-[#34d399]" />
           <span>{cleanHeading(line)}</span>
         </div>
       );
@@ -86,7 +86,7 @@ export default function MarkdownText({
       inSuggestedSection = false;
       const headingText = line.replace(/^#+\s*/, "");
       elements.push(
-        <h4 key={index} className="text-xs font-bold text-[#17191c] uppercase tracking-wide mt-3 mb-1.5">
+        <h4 key={index} className="text-xs font-bold text-[#17191c] dark:text-[#f2f4f6] uppercase tracking-wide mt-3 mb-1.5">
           {headingText}
         </h4>
       );
@@ -111,7 +111,7 @@ export default function MarkdownText({
     // Regular paragraph line
     flushList(`p-before-${index}`);
     elements.push(
-      <p key={index} className="text-xs text-[#2e3338] leading-relaxed mb-2">
+      <p key={index} className="text-xs text-[#2e3338] dark:text-[#c4cbd4] leading-relaxed mb-2">
         {renderFormattedInline(line)}
       </p>
     );
@@ -136,7 +136,7 @@ function renderFormattedInline(text: string): React.ReactNode {
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={i} className="font-semibold text-[#17191c]">
+        <strong key={i} className="font-semibold text-[#17191c] dark:text-[#f2f4f6]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -145,7 +145,7 @@ function renderFormattedInline(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="px-1.5 py-0.5 rounded bg-[#f1f3f2] text-[#17191c] font-mono text-[11px] font-medium border border-[#e6e8e7]"
+          className="px-1.5 py-0.5 rounded bg-[#f1f3f2] dark:bg-[#1c2127] text-[#17191c] dark:text-[#e4e7eb] font-mono text-[11px] font-medium border border-[#e6e8e7] dark:border-[#2c333b]"
         >
           {part.slice(1, -1)}
         </code>

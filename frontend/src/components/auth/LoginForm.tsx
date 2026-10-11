@@ -63,18 +63,18 @@ export default function LoginForm() {
         <Link href="/" className="inline-block mb-6">
           <AskItLogo height={32} className="h-8 w-auto hover:opacity-90 transition" />
         </Link>
-        <h1 className="text-2xl font-semibold text-[#17191c] tracking-tight">
+        <h1 className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6] tracking-tight">
           Welcome back
         </h1>
-        <p className="text-sm text-[#5f6663] mt-1.5 leading-relaxed">
+        <p className="text-sm text-[#5f6663] dark:text-[#9ca5af] mt-1.5 leading-relaxed">
           Sign in to access your analytics workspace & databases.
         </p>
       </div>
 
       {/* Error notification */}
       {error && (
-        <div className="mb-5 p-3.5 rounded-xl bg-[#fdebed] border border-[#fbd5d9] text-[#c63b43] text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
-          <AlertCircle className="w-4 h-4 shrink-0 text-[#c63b43]" />
+        <div className="mb-5 p-3.5 rounded-xl bg-[#fdebed] dark:bg-[#2c1416] border border-[#fbd5d9] dark:border-[#4d1f23] text-[#c63b43] dark:text-[#f87171] text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
+          <AlertCircle className="w-4 h-4 shrink-0 text-[#c63b43] dark:text-[#f87171]" />
           <span className="leading-relaxed">{error}</span>
         </div>
       )}
@@ -82,11 +82,11 @@ export default function LoginForm() {
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-[#17191c] mb-1.5">
+          <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] mb-1.5">
             Work Email
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-[#858c89] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="w-4 h-4 text-[#858c89] dark:text-[#9ca5af] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={emailInputRef}
               type="email"
@@ -94,19 +94,19 @@ export default function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alex@company.com"
-              className="w-full bg-white border border-[#dce0de] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-[#17191c] placeholder-[#858c89] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
+              className="w-full bg-white dark:bg-[#161a1f] border border-[#dce0de] dark:border-[#2c333b] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-[#17191c] dark:text-[#f2f4f6] placeholder-[#858c89] dark:placeholder-[#656e77] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
             />
           </div>
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-medium text-[#17191c]">
+            <label className="block text-xs font-medium text-[#17191c] dark:text-[#f2f4f6]">
               Password
             </label>
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 text-[#858c89] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="w-4 h-4 text-[#858c89] dark:text-[#9ca5af] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type={showPassword ? "text" : "password"}
               required
@@ -115,19 +115,19 @@ export default function LoginForm() {
               onKeyDown={handleKeyDown}
               onKeyUp={handleKeyDown}
               placeholder="••••••••"
-              className="w-full bg-white border border-[#dce0de] rounded-xl pl-10 pr-10 py-2.5 text-sm text-[#17191c] placeholder-[#858c89] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
+              className="w-full bg-white dark:bg-[#161a1f] border border-[#dce0de] dark:border-[#2c333b] rounded-xl pl-10 pr-10 py-2.5 text-sm text-[#17191c] dark:text-[#f2f4f6] placeholder-[#858c89] dark:placeholder-[#656e77] focus:outline-none focus:border-[#10a37f] focus:ring-2 focus:ring-[#10a37f]/15 transition shadow-2xs"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#858c89] hover:text-[#5f6663] p-1 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#858c89] dark:text-[#9ca5af] hover:text-[#5f6663] dark:hover:text-[#f2f4f6] p-1 cursor-pointer"
               title={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
           {capsLockActive && (
-            <p className="text-[11px] text-[#b8741a] mt-1 flex items-center gap-1 font-medium">
+            <p className="text-[11px] text-[#b8741a] dark:text-[#f5a742] mt-1 flex items-center gap-1 font-medium">
               <span>⚠️ Caps Lock is on</span>
             </p>
           )}
@@ -135,12 +135,12 @@ export default function LoginForm() {
 
         {/* Remember me */}
         <div className="flex items-center justify-between pt-1">
-          <label className="flex items-center gap-2 text-xs text-[#5f6663] cursor-pointer select-none">
+          <label className="flex items-center gap-2 text-xs text-[#5f6663] dark:text-[#9ca5af] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-3.5 h-3.5 text-[#10a37f] rounded border-[#dce0de] focus:ring-[#10a37f] accent-[#10a37f]"
+              className="w-3.5 h-3.5 text-[#10a37f] rounded border-[#dce0de] dark:border-[#2c333b] focus:ring-[#10a37f] accent-[#10a37f]"
             />
             <span>Remember this device</span>
           </label>
@@ -166,11 +166,11 @@ export default function LoginForm() {
       </form>
 
       {/* Footer */}
-      <div className="mt-8 pt-6 border-t border-[#e6e8e7] text-center text-xs text-[#5f6663]">
+      <div className="mt-8 pt-6 border-t border-[#e6e8e7] dark:border-[#20252b] text-center text-xs text-[#5f6663] dark:text-[#9ca5af]">
         Don&apos;t have an account?{" "}
         <Link
           href="/register"
-          className="font-medium text-[#10a37f] hover:underline"
+          className="font-medium text-[#10a37f] dark:text-[#34d399] hover:underline"
         >
           Create an account
         </Link>

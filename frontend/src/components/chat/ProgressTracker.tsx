@@ -120,7 +120,7 @@ export default function ProgressTracker({
     : currentMessage;
 
   return (
-    <div className="w-full max-w-xl overflow-hidden rounded-xl border border-[#e6e8e7] bg-white shadow-[0_1px_2px_rgba(16,24,20,0.04)]">
+    <div className="w-full max-w-xl overflow-hidden rounded-xl border border-[#e6e8e7] dark:border-[#20252b] bg-white dark:bg-[#121518] shadow-[0_1px_2px_rgba(16,24,20,0.04)]">
       <style>{`
         @keyframes pt-spin { to { transform: rotate(360deg); } }
         @keyframes pt-rev { to { transform: rotate(-360deg); } }
@@ -146,11 +146,11 @@ export default function ProgressTracker({
         className="flex w-full items-center gap-3 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#10a37f]"
       >
         {hasError ? (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fdebed] text-[#c63b43]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fdebed] dark:bg-[#381418] text-[#c63b43] dark:text-[#f87171]">
             <AlertCircle className="h-4 w-4" />
           </span>
         ) : isDone ? (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eaf7ef] text-[#18864b]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eaf7ef] dark:bg-[#0d2820] text-[#18864b] dark:text-[#34d399]">
             <Check className="h-4 w-4" strokeWidth={2.5} />
           </span>
         ) : (
@@ -160,25 +160,27 @@ export default function ProgressTracker({
         <div className="min-w-0 flex-1">
           <p
             className={`truncate text-[13px] font-semibold leading-tight ${
-              hasError ? "text-[#c63b43]" : "text-[#17191c]"
+              hasError
+                ? "text-[#c63b43] dark:text-[#f87171]"
+                : "text-[#17191c] dark:text-[#f2f4f6]"
             }`}
           >
             {title}
           </p>
           {subtitle && (
-            <p className="mt-0.5 truncate text-xs leading-tight text-[#5f6663]">
+            <p className="mt-0.5 truncate text-xs leading-tight text-[#5f6663] dark:text-[#9ca5af]">
               {subtitle}
             </p>
           )}
         </div>
 
         {!isDone && (
-          <span className="font-mono text-[11px] tabular-nums text-[#858c89]">
+          <span className="font-mono text-[11px] tabular-nums text-[#858c89] dark:text-[#656e77]">
             {formatElapsed(elapsed)}
           </span>
         )}
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[#858c89] transition-transform duration-200 ${
+          className={`h-4 w-4 shrink-0 text-[#858c89] dark:text-[#656e77] transition-transform duration-200 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -195,12 +197,12 @@ export default function ProgressTracker({
               key={stage}
               className={`relative h-[3px] flex-1 overflow-hidden rounded-full transition-colors duration-500 ${
                 isPast
-                  ? "bg-[#18864b]"
+                  ? "bg-[#18864b] dark:bg-[#10a37f]"
                   : isFailed
-                  ? "bg-[#c63b43]"
+                  ? "bg-[#c63b43] dark:bg-[#ef4444]"
                   : isActive
-                  ? "bg-[#bfe7cf]"
-                  : "bg-[#eceeed]"
+                  ? "bg-[#bfe7cf] dark:bg-[#0d3b2e]"
+                  : "bg-[#eceeed] dark:bg-[#20252b]"
               }`}
             >
               {isActive && (
@@ -218,7 +220,7 @@ export default function ProgressTracker({
         }`}
       >
         <div className="overflow-hidden">
-          <ul className="flex flex-wrap gap-1.5 border-t border-[#f1f3f2] px-3 py-2.5">
+          <ul className="flex flex-wrap gap-1.5 border-t border-[#f1f3f2] dark:border-[#20252b] px-3 py-2.5">
             {steps.map((stage, i) => {
               const isPast = (currentIndex > i && currentIndex !== -1) || isDone;
               const isActive = currentIndex === i && !finished;
@@ -229,12 +231,12 @@ export default function ProgressTracker({
                   aria-current={isActive ? "step" : undefined}
                   className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                     isPast
-                      ? "border-[#bfe7cf] bg-[#eaf7ef] text-[#18864b]"
+                      ? "border-[#bfe7cf] dark:border-[#134230] bg-[#eaf7ef] dark:bg-[#0d2820] text-[#18864b] dark:text-[#34d399]"
                       : isActive
-                      ? "border-[#bfe7cf] bg-[#e7f7f1] text-[#0c8466]"
+                      ? "border-[#bfe7cf] dark:border-[#10a37f]/40 bg-[#e7f7f1] dark:bg-[#0a2f24] text-[#0c8466] dark:text-[#34d399]"
                       : isFailed
-                      ? "border-[#fbd5d9] bg-[#fdebed] text-[#c63b43]"
-                      : "border-[#e6e8e7] bg-[#f7f8f8] text-[#858c89]"
+                      ? "border-[#fbd5d9] dark:border-[#5a1a20] bg-[#fdebed] dark:bg-[#381418] text-[#c63b43] dark:text-[#f87171]"
+                      : "border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f] text-[#858c89] dark:text-[#88929b]"
                   }`}
                 >
                   {isPast && <Check className="h-2.5 w-2.5" strokeWidth={3} />}

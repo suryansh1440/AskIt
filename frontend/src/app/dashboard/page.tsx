@@ -227,20 +227,20 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f8f8] text-[#17191c] flex flex-col">
+    <div className="min-h-screen bg-[#f7f8f8] dark:bg-[#0c0e10] text-[#17191c] dark:text-[#f2f4f6] flex flex-col transition-colors">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-5 duration-300">
           <div
             className={`px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2.5 ${toastMessage.type === "success"
-              ? "bg-white border-[#bfe7cf] text-[#18864b]"
-              : "bg-white border-[#fbd5d9] text-[#c63b43]"
+              ? "bg-white dark:bg-[#121518] border-[#bfe7cf] dark:border-[#134230] text-[#18864b] dark:text-[#34d399]"
+              : "bg-white dark:bg-[#121518] border-[#fbd5d9] dark:border-[#4d161a] text-[#c63b43] dark:text-[#f87171]"
               }`}
           >
             {toastMessage.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 text-[#18864b] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#18864b] dark:text-[#34d399] shrink-0" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-[#c63b43] shrink-0" />
+              <AlertCircle className="w-4 h-4 text-[#c63b43] dark:text-[#f87171] shrink-0" />
             )}
             <span>{toastMessage.text}</span>
           </div>
@@ -253,62 +253,62 @@ export default function DashboardPage() {
       {/* Main Container */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8 space-y-8">
         {/* Hero Greeting */}
-        <div className="pb-2 border-b border-[#e6e8e7]">
-          <h1 className="text-2xl font-semibold text-[#17191c] tracking-tight">
+        <div className="pb-2 border-b border-[#e6e8e7] dark:border-[#20252b]">
+          <h1 className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6] tracking-tight">
             {getGreeting()}, {getUserDisplayName()}
           </h1>
-          <p className="text-xs text-[#5f6663] mt-1">
+          <p className="text-xs text-[#5f6663] dark:text-[#9ca5af] mt-1">
             Analyze your spreadsheets, discover trends, and ask questions with AI.
           </p>
         </div>
 
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 rounded-xl bg-[#ffffff] border border-[#e6e8e7] shadow-xs">
-            <span className="text-[11px] font-medium text-[#858c89] uppercase tracking-wider block">
+          <div className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs">
+            <span className="text-[11px] font-medium text-[#858c89] dark:text-[#656e77] uppercase tracking-wider block">
               Data Sources
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-semibold text-[#17191c]">
+              <span className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                 {totalDataSources}
               </span>
-              <span className="text-xs text-[#18864b] font-medium">
+              <span className="text-xs text-[#18864b] dark:text-[#34d399] font-medium">
                 {totalActiveSources} ready
               </span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#ffffff] border border-[#e6e8e7] shadow-xs">
-            <span className="text-[11px] font-medium text-[#858c89] uppercase tracking-wider block">
+          <div className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs">
+            <span className="text-[11px] font-medium text-[#858c89] dark:text-[#656e77] uppercase tracking-wider block">
               Active Analyses
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-semibold text-[#17191c]">
+              <span className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                 {recentAnalyses.length}
               </span>
-              <span className="text-xs text-[#858c89]">conversations</span>
+              <span className="text-xs text-[#858c89] dark:text-[#656e77]">conversations</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#ffffff] border border-[#e6e8e7] shadow-xs">
-            <span className="text-[11px] font-medium text-[#858c89] uppercase tracking-wider block">
+          <div className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs">
+            <span className="text-[11px] font-medium text-[#858c89] dark:text-[#656e77] uppercase tracking-wider block">
               Rows Processed
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-semibold text-[#17191c]">
+              <span className="text-2xl font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                 {totalRows > 0 ? totalRows.toLocaleString() : "0"}
               </span>
-              <span className="text-xs text-[#858c89]">records</span>
+              <span className="text-xs text-[#858c89] dark:text-[#656e77]">records</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#ffffff] border border-[#e6e8e7] shadow-xs">
-            <span className="text-[11px] font-medium text-[#858c89] uppercase tracking-wider block">
+          <div className="p-4 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs">
+            <span className="text-[11px] font-medium text-[#858c89] dark:text-[#656e77] uppercase tracking-wider block">
               Analytics Engine
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-sm font-semibold text-[#10a37f] flex items-center gap-1.5 mt-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#18864b]" />
+              <span className="text-sm font-semibold text-[#10a37f] dark:text-[#34d399] flex items-center gap-1.5 mt-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#18864b] dark:bg-[#34d399]" />
                 DuckDB Online
               </span>
             </div>
@@ -317,13 +317,13 @@ export default function DashboardPage() {
 
         {/* Continue Where You Left Off (Recent Workspace Card) */}
         {latestAnalysis && (
-          <div className="p-5 rounded-xl bg-[#ffffff] border border-[#e6e8e7] shadow-xs space-y-3">
+          <div className="p-5 rounded-xl bg-[#ffffff] dark:bg-[#121518] border border-[#e6e8e7] dark:border-[#20252b] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#10a37f]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#10a37f] dark:text-[#34d399]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>CONTINUE WHERE YOU LEFT OFF</span>
               </div>
-              <span className="text-xs text-[#858c89]">
+              <span className="text-xs text-[#858c89] dark:text-[#656e77]">
                 {new Date(latestAnalysis.updated_at).toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",
@@ -333,10 +333,10 @@ export default function DashboardPage() {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-semibold text-[#17191c]">
+                <h3 className="text-base font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                   {latestAnalysis.title}
                 </h3>
-                <p className="text-xs text-[#5f6663] mt-0.5 flex items-center gap-2">
+                <p className="text-xs text-[#5f6663] dark:text-[#9ca5af] mt-0.5 flex items-center gap-2">
                   <span>
                     {latestAnalysis.source_id ? "Database" : "Dataset"}:{" "}
                     {latestSource?.name || latestDataset?.name || "Analytical Source"}
@@ -354,7 +354,7 @@ export default function DashboardPage() {
                     router.push(`/workspace/${latestAnalysis.dataset_id}`);
                   }
                 }}
-                className="self-start sm:self-auto py-2 px-4 rounded-lg bg-[#e7f7f1] hover:bg-[#10a37f] text-[#10a37f] hover:text-white border border-[#bfe7cf] hover:border-transparent text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="self-start sm:self-auto py-2 px-4 rounded-lg bg-[#e7f7f1] dark:bg-[#0d2820] hover:bg-[#10a37f] dark:hover:bg-[#10a37f] text-[#10a37f] dark:text-[#34d399] hover:text-white border border-[#bfe7cf] dark:border-[#134230] hover:border-transparent text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <span>Continue analysis</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -367,10 +367,10 @@ export default function DashboardPage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-[#17191c]">
+              <h2 className="text-lg font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                 All Datasets
               </h2>
-              <p className="text-xs text-[#5f6663]">
+              <p className="text-xs text-[#5f6663] dark:text-[#9ca5af]">
                 Click any dataset to inspect its schema and preview data, or click Analyze to ask AI questions.
               </p>
             </div>

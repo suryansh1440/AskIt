@@ -368,8 +368,8 @@ export default function HeroSandbox() {
         <div className="lg:col-span-5 space-y-3 order-2 lg:order-1">
           {/* Header */}
           <div className="flex items-center justify-between px-1 text-xs">
-            <span className="font-semibold text-[#17191c] flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#10a37f]" />
+            <span className="font-semibold text-[#17191c] dark:text-[#f2f4f6] flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#10a37f] dark:text-[#34d399]" />
               <span>Live Query Scenarios</span>
             </span>
           </div>
@@ -384,8 +384,8 @@ export default function HeroSandbox() {
                   onClick={() => handleSelectScenario(idx)}
                   className={`p-4 rounded-xl border transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between ${
                     isSelected
-                      ? "bg-white border-[#10a37f] shadow-md ring-1 ring-[#10a37f]/20"
-                      : "bg-[#fcfdfd] border-[#e6e8e7] hover:border-[#bfe7cf] hover:bg-white text-[#5f6663]"
+                      ? "bg-white dark:bg-[#121518] border-[#10a37f] dark:border-[#10a37f] shadow-md ring-1 ring-[#10a37f]/20"
+                      : "bg-[#fcfdfd] dark:bg-[#161a1f] border-[#e6e8e7] dark:border-[#20252b] hover:border-[#bfe7cf] dark:hover:border-[#2c333b] hover:bg-white dark:hover:bg-[#1a1f26] text-[#5f6663] dark:text-[#9ca5af]"
                   }`}
                 >
                   <div>
@@ -393,19 +393,19 @@ export default function HeroSandbox() {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-1.5 text-[11px] font-medium">
                         {item.engine === "DuckDB" ? (
-                          <FileSpreadsheet className={`w-3.5 h-3.5 ${isSelected ? "text-[#10a37f]" : "text-[#18864b]"}`} />
+                          <FileSpreadsheet className={`w-3.5 h-3.5 ${isSelected ? "text-[#10a37f] dark:text-[#34d399]" : "text-[#18864b] dark:text-[#34d399]"}`} />
                         ) : item.engine === "PostgreSQL" ? (
-                          <Database className={`w-3.5 h-3.5 ${isSelected ? "text-[#3568c8]" : "text-[#3568c8]"}`} />
+                          <Database className={`w-3.5 h-3.5 ${isSelected ? "text-[#3568c8] dark:text-[#60a5fa]" : "text-[#3568c8] dark:text-[#60a5fa]"}`} />
                         ) : (
-                          <Server className={`w-3.5 h-3.5 ${isSelected ? "text-[#06b6d4]" : "text-[#06b6d4]"}`} />
+                          <Server className={`w-3.5 h-3.5 ${isSelected ? "text-[#06b6d4] dark:text-[#22d3ee]" : "text-[#06b6d4] dark:text-[#22d3ee]"}`} />
                         )}
-                        <span className={isSelected ? "text-[#17191c] font-semibold" : "text-[#858c89]"}>
+                        <span className={isSelected ? "text-[#17191c] dark:text-[#f2f4f6] font-semibold" : "text-[#858c89] dark:text-[#9ca5af]"}>
                           {item.categoryLabel}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <span className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#f1f3f2] text-[#5f6663] border border-[#e6e8e7]">
+                        <span className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#f1f3f2] dark:bg-[#20252b] text-[#5f6663] dark:text-[#9ca5af] border border-[#e6e8e7] dark:border-[#2c333b]">
                           {getChartIcon(item.chartType)}
                           <span>{item.chartTypeName}</span>
                         </span>
@@ -415,25 +415,25 @@ export default function HeroSandbox() {
                     {/* Question Headline */}
                     <h4
                       className={`text-xs sm:text-sm leading-snug ${
-                        isSelected ? "font-semibold text-[#17191c]" : "font-medium text-[#5f6663]"
+                        isSelected ? "font-semibold text-[#17191c] dark:text-[#f2f4f6]" : "font-medium text-[#5f6663] dark:text-[#9ca5af]"
                       }`}
                     >
                       {item.question}
                     </h4>
 
                     {/* Latency & Rows metadata */}
-                    <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#858c89]">
+                    <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#858c89] dark:text-[#9ca5af]">
                       <span>{item.rowsScanned}</span>
-                      <span className="font-mono text-[#18864b] font-medium">{item.latency}</span>
+                      <span className="font-mono text-[#18864b] dark:text-[#34d399] font-medium">{item.latency}</span>
                     </div>
                   </div>
 
                   {/* 5-Second Progress Bar indicator on the active card */}
                   {isSelected && (
-                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#e7f7f1]">
+                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#e7f7f1] dark:bg-[#0d2820]">
                       <div
                         key={`progress-${currentIndex}`}
-                        className="h-full bg-[#10a37f]"
+                        className="h-full bg-[#10a37f] dark:bg-[#34d399]"
                         style={{
                           animation: "progress 5s linear forwards",
                         }}
@@ -449,29 +449,29 @@ export default function HeroSandbox() {
         {/* ============================================================== */}
         {/* RIGHT SIDE: Medium-Sized Graph Box (Col-Span 7)                */}
         {/* ============================================================== */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#e6e8e7] shadow-xl overflow-hidden flex flex-col justify-between transition-all duration-300 order-1 lg:order-2">
+        <div className="lg:col-span-7 bg-white dark:bg-[#121518] rounded-2xl border border-[#e6e8e7] dark:border-[#20252b] shadow-xl overflow-hidden flex flex-col justify-between transition-all duration-300 order-1 lg:order-2">
           {/* 1. Window Chrome Header */}
-          <div className="px-4 py-3 border-b border-[#e6e8e7] bg-[#fcfdfd] flex items-center justify-between gap-3">
+          <div className="px-4 py-3 border-b border-[#e6e8e7] dark:border-[#20252b] bg-[#fcfdfd] dark:bg-[#161a1f] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 mr-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#f87171] inline-block opacity-80" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#fbbf24] inline-block opacity-80" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#34d399] inline-block opacity-80" />
               </div>
-              <span className="text-xs font-mono font-medium text-[#17191c] flex items-center gap-1.5 truncate">
-                <span className="text-[#858c89]">AskIt /</span>
+              <span className="text-xs font-mono font-medium text-[#17191c] dark:text-[#f2f4f6] flex items-center gap-1.5 truncate">
+                <span className="text-[#858c89] dark:text-[#9ca5af]">AskIt /</span>
                 <span className="truncate">{scenario.badge}</span>
               </span>
             </div>
           </div>
 
           {/* 2. Question & Controls Bar */}
-          <div className="px-4 py-3 border-b border-[#f1f3f2] bg-white flex items-center justify-between gap-3">
+          <div className="px-4 py-3 border-b border-[#f1f3f2] dark:border-[#20252b] bg-white dark:bg-[#121518] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-full bg-[#edf3f0] text-[#10a37f] flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-full bg-[#edf3f0] dark:bg-[#0d2820] text-[#10a37f] dark:text-[#34d399] flex items-center justify-center shrink-0">
                 <Sparkles className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs font-semibold text-[#17191c] truncate">
+              <span className="text-xs font-semibold text-[#17191c] dark:text-[#f2f4f6] truncate">
                 {scenario.question}
               </span>
             </div>
@@ -480,20 +480,20 @@ export default function HeroSandbox() {
               <button
                 type="button"
                 onClick={() => setShowSql(!showSql)}
-                className="px-2.5 py-1 rounded-md text-xs font-medium text-[#5f6663] hover:text-[#17191c] hover:bg-[#f7f8f8] border border-[#e6e8e7] transition flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-md text-xs font-medium text-[#5f6663] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6] hover:bg-[#f7f8f8] dark:hover:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b] transition flex items-center gap-1 cursor-pointer"
                 title="Inspect verified SQL query"
               >
-                <Code2 className="w-3.5 h-3.5 text-[#10a37f]" />
+                <Code2 className="w-3.5 h-3.5 text-[#10a37f] dark:text-[#34d399]" />
                 <span className="hidden sm:inline">SQL</span>
                 {showSql ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
               </button>
 
-              <div className="flex items-center bg-[#f1f3f2] p-0.5 rounded-md text-xs">
+              <div className="flex items-center bg-[#f1f3f2] dark:bg-[#1a1f26] p-0.5 rounded-md text-xs">
                 <button
                   type="button"
                   onClick={() => setViewMode("chart")}
                   className={`px-2 py-0.5 rounded transition cursor-pointer ${
-                    viewMode === "chart" ? "bg-white text-[#17191c] shadow-2xs font-medium" : "text-[#5f6663]"
+                    viewMode === "chart" ? "bg-white dark:bg-[#121518] text-[#17191c] dark:text-[#f2f4f6] shadow-2xs font-medium" : "text-[#5f6663] dark:text-[#9ca5af]"
                   }`}
                   title="Chart View"
                 >
@@ -503,7 +503,7 @@ export default function HeroSandbox() {
                   type="button"
                   onClick={() => setViewMode("table")}
                   className={`px-2 py-0.5 rounded transition cursor-pointer ${
-                    viewMode === "table" ? "bg-white text-[#17191c] shadow-2xs font-medium" : "text-[#5f6663]"
+                    viewMode === "table" ? "bg-white dark:bg-[#121518] text-[#17191c] dark:text-[#f2f4f6] shadow-2xs font-medium" : "text-[#5f6663] dark:text-[#9ca5af]"
                   }`}
                   title="Table View"
                 >
@@ -515,12 +515,12 @@ export default function HeroSandbox() {
 
           {/* 3. Collapsible SQL Drawer */}
           {showSql && (
-            <div className="p-3.5 bg-[#f7f8f8] border-b border-[#e6e8e7] font-mono text-xs text-[#17191c] animate-in fade-in duration-150">
-              <div className="text-[10px] text-[#858c89] uppercase tracking-wider mb-1 font-sans font-medium flex items-center justify-between">
+            <div className="p-3.5 bg-[#f7f8f8] dark:bg-[#0c0e10] border-b border-[#e6e8e7] dark:border-[#20252b] font-mono text-xs text-[#17191c] dark:text-[#f2f4f6] animate-in fade-in duration-150">
+              <div className="text-[10px] text-[#858c89] dark:text-[#9ca5af] uppercase tracking-wider mb-1 font-sans font-medium flex items-center justify-between">
                 <span>{scenario.engine} Synthesized Query</span>
                 <span>Latency: {scenario.latency}</span>
               </div>
-              <pre className="whitespace-pre-wrap overflow-x-auto text-[11px] leading-relaxed text-[#0f523f]">
+              <pre className="whitespace-pre-wrap overflow-x-auto text-[11px] leading-relaxed text-[#0f523f] dark:text-[#34d399]">
                 {scenario.sql}
               </pre>
             </div>
@@ -529,7 +529,7 @@ export default function HeroSandbox() {
           {/* 4. Medium-Sized Graph Area */}
           <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
             <div
-              className={`bg-white rounded-xl border border-[#e6e8e7] p-2 min-h-[240px] flex items-center justify-center transition-opacity duration-200 ${
+              className={`bg-white dark:bg-[#0c0e10] rounded-xl border border-[#e6e8e7] dark:border-[#20252b] p-2 min-h-[240px] flex items-center justify-center transition-opacity duration-200 ${
                 isTransitioning ? "opacity-30" : "opacity-100"
               }`}
             >
@@ -546,19 +546,19 @@ export default function HeroSandbox() {
                 <div className="w-full overflow-x-auto max-h-[230px]">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-[#e6e8e7] bg-[#f7f8f8]">
+                      <tr className="border-b border-[#e6e8e7] dark:border-[#20252b] bg-[#f7f8f8] dark:bg-[#161a1f]">
                         {Object.keys(scenario.tableData[0]).map((key) => (
-                          <th key={key} className="py-2 px-3 font-semibold text-[#5f6663] uppercase tracking-wider text-[10px]">
+                          <th key={key} className="py-2 px-3 font-semibold text-[#5f6663] dark:text-[#9ca5af] uppercase tracking-wider text-[10px]">
                             {key.replace(/_/g, " ")}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#f1f3f2]">
+                    <tbody className="divide-y divide-[#f1f3f2] dark:divide-[#20252b]">
                       {scenario.tableData.map((row, i) => (
-                        <tr key={i} className="hover:bg-[#fcfdfd]">
+                        <tr key={i} className="hover:bg-[#fcfdfd] dark:hover:bg-[#161a1f]">
                           {Object.values(row).map((val: any, j) => (
-                            <td key={j} className="py-2 px-3 text-[#17191c] font-mono text-[11px]">
+                            <td key={j} className="py-2 px-3 text-[#17191c] dark:text-[#f2f4f6] font-mono text-[11px]">
                               {String(val)}
                             </td>
                           ))}
@@ -571,26 +571,26 @@ export default function HeroSandbox() {
             </div>
 
             {/* 5. Executive Insight Narrative */}
-            <div className="mt-3 p-3.5 rounded-xl bg-[#fcfdfd] border border-[#e6e8e7] text-xs text-[#17191c] leading-relaxed">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#10a37f] uppercase tracking-wider mb-1">
+            <div className="mt-3 p-3.5 rounded-xl bg-[#fcfdfd] dark:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b] text-xs text-[#17191c] dark:text-[#f2f4f6] leading-relaxed">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#10a37f] dark:text-[#34d399] uppercase tracking-wider mb-1">
                 <Sparkles className="w-3 h-3" />
                 <span>Executive Answer</span>
               </div>
               <p
                 dangerouslySetInnerHTML={{
-                  __html: scenario.answer.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#17191c]">$1</strong>'),
+                  __html: scenario.answer.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#17191c] dark:text-[#f2f4f6]">$1</strong>'),
                 }}
               />
             </div>
 
             {/* 6. Provenance Tag Line */}
-            <div className="mt-3 pt-2.5 border-t border-[#f1f3f2] flex items-center justify-between text-[11px] text-[#858c89]">
+            <div className="mt-3 pt-2.5 border-t border-[#f1f3f2] dark:border-[#20252b] flex items-center justify-between text-[11px] text-[#858c89] dark:text-[#9ca5af]">
               <div className="flex items-center gap-2">
-                <span>Engine: <strong className="text-[#17191c] font-mono">{scenario.engine}</strong></span>
+                <span>Engine: <strong className="text-[#17191c] dark:text-[#f2f4f6] font-mono">{scenario.engine}</strong></span>
                 <span>•</span>
-                <span>Scanned: <strong className="text-[#17191c]">{scenario.rowsScanned}</strong></span>
+                <span>Scanned: <strong className="text-[#17191c] dark:text-[#f2f4f6]">{scenario.rowsScanned}</strong></span>
               </div>
-              <span className="text-[#18864b] font-medium hidden sm:inline">100% Deterministic</span>
+              <span className="text-[#18864b] dark:text-[#34d399] font-medium hidden sm:inline">100% Deterministic</span>
             </div>
           </div>
         </div>

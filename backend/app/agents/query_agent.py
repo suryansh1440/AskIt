@@ -1,3 +1,4 @@
+import logging
 from typing import TypedDict, List, Dict, Any, Optional
 from app.schemas.conversation_memory import CompactTurn
 from langgraph.graph import StateGraph, START, END
@@ -53,6 +54,10 @@ class QueryState(TypedDict):
     column_names: Optional[List[str]]
     row_count: Optional[int]
 
+    # ── Self-Correction & Retry Tracking (Feature 4.2) ─────────────────────────
+    retry_count: Optional[int]
+    last_sql_error: Optional[str]
+
     # ── Deep Statistical / Business Analysis ──────────────────────────────────
     analysis_summary: Optional[str]
 
@@ -90,10 +95,19 @@ def route_after_sql_gen(state: QueryState) -> str:
     return "execute"
 
 
+logger = logging.getLogger(__name__)
+
+MAX_SQL_RETRIES = 2
+
+
 def route_after_execute(state: QueryState) -> str:
     """
-    After SQL execution, route to analysis node for natural language narrative and insights.
-    If it's an overview query, always proceed to analysis since schema context is available.
+    After SQL execution:
+    1. If an overview query, proceed to analysis even if raw rows are empty.
+    2. If SQL execution failed (syntax error, missing column, dialect mismatch)
+       and retries are under MAX_SQL_RETRIES, route back to `sql_gen` for self-correction.
+    3. If query succeeded with rows, proceed to `analysis`.
+    4. Otherwise, route to `evidence`.
     """
     plan = state.get("plan") or {}
     if plan.get("query_type") == "overview":
@@ -102,7 +116,19 @@ def route_after_execute(state: QueryState) -> str:
             state["error"] = None
         return "analysis"
 
-    if state.get("error") or not state.get("result_rows"):
+    has_error = bool(state.get("error") or state.get("sql_error"))
+    retries = state.get("retry_count") or 0
+
+    if has_error and retries < MAX_SQL_RETRIES:
+        err_msg = str(state.get("sql_error") or state.get("error") or "")
+        # Do not retry if access is explicitly blocked by permission checker
+        if "Access Denied" not in err_msg and "Permission denied" not in err_msg:
+            logger.info(
+                f"SQL execution failed ({err_msg[:60]}). Routing back to sql_gen for self-correction (Attempt {retries + 1}/{MAX_SQL_RETRIES})"
+            )
+            return "sql_gen"
+
+    if has_error or not state.get("result_rows"):
         return "evidence"
 
     return "analysis"
@@ -114,6 +140,8 @@ def build_query_agent():
     [Intent Router]
        ├── (general) -> [General Query Node] ──────────────────────────┐
        └── (dataset) -> [Supervisor] -> [Schema RAG] -> [SQL Generator] -> [Execute] -> [Analysis] -> [Visualize] -> [Evidence] -> END
+                                                              ▲                │
+                                                              └── (retry) ─────┘
     """
     builder = StateGraph(QueryState)
 
@@ -136,7 +164,7 @@ def build_query_agent():
     builder.add_conditional_edges("supervisor", route_after_supervisor, ["schema", "evidence"])
     builder.add_conditional_edges("schema", route_after_schema, ["sql_gen", "evidence"])
     builder.add_conditional_edges("sql_gen", route_after_sql_gen, ["execute", "evidence"])
-    builder.add_conditional_edges("execute", route_after_execute, ["analysis", "visualize", "evidence"])
+    builder.add_conditional_edges("execute", route_after_execute, ["analysis", "sql_gen", "evidence"])
     builder.add_edge("analysis", "visualize")
     builder.add_edge("visualize", "evidence")
     builder.add_edge("evidence", END)

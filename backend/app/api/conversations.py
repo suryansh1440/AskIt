@@ -76,9 +76,27 @@ async def _execute_query_background(
         "chart_spec": None,
         "evidence": None,
         "error": None,
+        "retry_count": 0,
+        "last_sql_error": None,
     }
 
-    final_state = await query_agent.ainvoke(initial_state)
+    run_config = {
+        "run_name": f"Query: {question[:50]}",
+        "tags": [
+            "askit",
+            "async_query",
+            f"target:{'db' if source_id else 'file'}",
+        ],
+        "metadata": {
+            "job_id": job_id,
+            "conversation_id": conversation_id,
+            "user_id": user_id,
+            "dataset_id": dataset_id,
+            "source_id": source_id,
+        },
+    }
+
+    final_state = await query_agent.ainvoke(initial_state, config=run_config)
 
     generated_sql = final_state.get("generated_sql")
     result_rows = final_state.get("result_rows") or []
@@ -233,9 +251,26 @@ async def run_query_sync(
         "chart_spec": None,
         "evidence": None,
         "error": None,
+        "retry_count": 0,
+        "last_sql_error": None,
     }
 
-    final_state = await query_agent.ainvoke(initial_state)
+    run_config = {
+        "run_name": f"SyncQuery: {body.question[:50]}",
+        "tags": [
+            "askit",
+            "sync_query",
+            f"target:{'db' if body.source_id else 'file'}",
+        ],
+        "metadata": {
+            "conversation_id": conv.id,
+            "user_id": current_user.id,
+            "dataset_id": body.dataset_id,
+            "source_id": body.source_id,
+        },
+    }
+
+    final_state = await query_agent.ainvoke(initial_state, config=run_config)
 
     generated_sql = final_state.get("generated_sql")
     result_rows = final_state.get("result_rows") or []

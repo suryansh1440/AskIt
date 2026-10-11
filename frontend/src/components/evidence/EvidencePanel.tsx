@@ -44,17 +44,17 @@ interface EvidencePanelProps {
 const CONFIDENCE_CONFIG = {
   verified: {
     label: "Verified Calculation",
-    badgeBg: "bg-[#eaf7ef] text-[#18864b] border-[#bfe7cf]",
+    badgeBg: "bg-[#eaf7ef] dark:bg-[#0d2820] text-[#18864b] dark:text-[#34d399] border-[#bfe7cf] dark:border-[#134230]",
     icon: CheckCircle2,
   },
   warning: {
     label: "Calculated with Warnings",
-    badgeBg: "bg-[#fff4df] text-[#a96800] border-[#fde1b0]",
+    badgeBg: "bg-[#fff4df] dark:bg-[#2e2307] text-[#a96800] dark:text-[#fbbf24] border-[#fde1b0] dark:border-[#4d3a0c]",
     icon: AlertTriangle,
   },
   unverified: {
     label: "Unverified Query",
-    badgeBg: "bg-[#fdebed] text-[#c63b43] border-[#fbd5d9]",
+    badgeBg: "bg-[#fdebed] dark:bg-[#2e0e11] text-[#c63b43] dark:text-[#f87171] border-[#fbd5d9] dark:border-[#4d161a]",
     icon: XCircle,
   },
 };
@@ -93,18 +93,18 @@ export default function EvidencePanel({
 
   return (
     <div
-      className={`rounded-xl border border-[#e6e8e7] bg-white overflow-hidden transition-all shadow-2xs ${className}`}
+      className={`rounded-xl border border-[#e6e8e7] dark:border-[#20252b] bg-white dark:bg-[#121518] overflow-hidden transition-all shadow-2xs ${className}`}
     >
       {/* Header Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs hover:bg-[#fcfdfd] transition-colors cursor-pointer"
+        className="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs hover:bg-[#fcfdfd] dark:hover:bg-[#161a1f] transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2 overflow-hidden">
-          <Database className="w-3.5 h-3.5 text-[#858c89] shrink-0" />
-          <span className="font-medium text-[#17191c] truncate">
-            Source: <span className="font-mono text-[#5f6663]">{evidence.source_name}</span>
+          <Database className="w-3.5 h-3.5 text-[#858c89] dark:text-[#656e77] shrink-0" />
+          <span className="font-medium text-[#17191c] dark:text-[#f2f4f6] truncate">
+            Source: <span className="font-mono text-[#5f6663] dark:text-[#9ca5af]">{evidence.source_name}</span>
           </span>
         </div>
 
@@ -115,7 +115,7 @@ export default function EvidencePanel({
             <StatusIcon className="w-3 h-3" />
             <span>{cfg.label}</span>
           </span>
-          <span className="text-[#858c89]">
+          <span className="text-[#858c89] dark:text-[#656e77]">
             {isOpen ? (
               <ChevronUp className="w-3.5 h-3.5" />
             ) : (
@@ -127,15 +127,15 @@ export default function EvidencePanel({
 
       {/* Collapsible Content */}
       {isOpen && (
-        <div className="px-4 py-3.5 border-t border-[#f1f3f2] bg-[#fcfdfd] space-y-3.5 text-xs">
+        <div className="px-4 py-3.5 border-t border-[#f1f3f2] dark:border-[#20252b] bg-[#fcfdfd] dark:bg-[#121518] space-y-3.5 text-xs">
           {/* Quality Warnings */}
           {evidence.warnings && evidence.warnings.length > 0 && (
-            <div className="p-3 rounded-lg bg-[#fff4df] border border-[#fde1b0] space-y-1">
-              <div className="flex items-center gap-1.5 font-semibold text-[#a96800] text-[11px]">
+            <div className="p-3 rounded-lg bg-[#fff4df] dark:bg-[#2e2307] border border-[#fde1b0] dark:border-[#4d3a0c] space-y-1">
+              <div className="flex items-center gap-1.5 font-semibold text-[#a96800] dark:text-[#fbbf24] text-[11px]">
                 <AlertTriangle className="w-3.5 h-3.5" />
                 <span>Audit Observations</span>
               </div>
-              <ul className="text-[#824f00] text-[11px] space-y-0.5 pl-5 list-disc">
+              <ul className="text-[#824f00] dark:text-[#fcd34d] text-[11px] space-y-0.5 pl-5 list-disc">
                 {evidence.warnings.map((w, i) => (
                   <li key={i}>{w}</li>
                 ))}
@@ -146,19 +146,19 @@ export default function EvidencePanel({
           {/* Metric Formulas */}
           {evidence.metric_definitions && evidence.metric_definitions.length > 0 && (
             <div>
-              <div className="flex items-center gap-1.5 font-semibold text-[#17191c] mb-1.5">
-                <Calculator className="w-3.5 h-3.5 text-[#10a37f]" />
+              <div className="flex items-center gap-1.5 font-semibold text-[#17191c] dark:text-[#f2f4f6] mb-1.5">
+                <Calculator className="w-3.5 h-3.5 text-[#10a37f] dark:text-[#34d399]" />
                 <span>Metric Definitions</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {evidence.metric_definitions.map((m, i) => (
                   <div
                     key={i}
-                    className="bg-white border border-[#e6e8e7] px-2.5 py-1 rounded-md text-[11px] flex items-center gap-1.5"
+                    className="bg-white dark:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b] px-2.5 py-1 rounded-md text-[11px] flex items-center gap-1.5"
                   >
-                    <span className="font-semibold text-[#17191c]">{m.label}</span>
-                    <span className="text-[#858c89]">=</span>
-                    <code className="font-mono text-[#3568c8] font-semibold">
+                    <span className="font-semibold text-[#17191c] dark:text-[#f2f4f6]">{m.label}</span>
+                    <span className="text-[#858c89] dark:text-[#656e77]">=</span>
+                    <code className="font-mono text-[#3568c8] dark:text-[#60a5fa] font-semibold">
                       {m.formula}
                     </code>
                   </div>
@@ -169,27 +169,27 @@ export default function EvidencePanel({
 
           {/* Metadata Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <div className="p-2 rounded-lg bg-white border border-[#e6e8e7]">
-              <span className="text-[10px] text-[#858c89] block">Source Format</span>
-              <span className="font-medium text-[#17191c] uppercase text-[11px]">
+            <div className="p-2 rounded-lg bg-white dark:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b]">
+              <span className="text-[10px] text-[#858c89] dark:text-[#656e77] block">Source Format</span>
+              <span className="font-medium text-[#17191c] dark:text-[#f2f4f6] uppercase text-[11px]">
                 {evidence.source_type.replace("_file", "")}
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-white border border-[#e6e8e7]">
-              <span className="text-[10px] text-[#858c89] block">Rows Returned</span>
-              <span className="font-semibold text-[#17191c]">
+            <div className="p-2 rounded-lg bg-white dark:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b]">
+              <span className="text-[10px] text-[#858c89] dark:text-[#656e77] block">Rows Returned</span>
+              <span className="font-semibold text-[#17191c] dark:text-[#f2f4f6]">
                 {evidence.rows_returned.toLocaleString()}
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-white border border-[#e6e8e7]">
-              <span className="text-[10px] text-[#858c89] block">Rows Scanned</span>
-              <span className="font-medium text-[#17191c]">
+            <div className="p-2 rounded-lg bg-white dark:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b]">
+              <span className="text-[10px] text-[#858c89] dark:text-[#656e77] block">Rows Scanned</span>
+              <span className="font-medium text-[#17191c] dark:text-[#f2f4f6]">
                 {evidence.rows_scanned.toLocaleString()}
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-white border border-[#e6e8e7]">
-              <span className="text-[10px] text-[#858c89] block">Data Uploaded</span>
-              <span className="font-medium text-[#17191c] text-[11px]">
+            <div className="p-2 rounded-lg bg-white dark:bg-[#161a1f] border border-[#e6e8e7] dark:border-[#20252b]">
+              <span className="text-[10px] text-[#858c89] dark:text-[#656e77] block">Data Uploaded</span>
+              <span className="font-medium text-[#17191c] dark:text-[#f2f4f6] text-[11px]">
                 {formatDate(evidence.data_uploaded_at)}
               </span>
             </div>
@@ -198,19 +198,19 @@ export default function EvidencePanel({
           {/* Executed SQL Query */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 font-semibold text-[#17191c]">
-                <Code2 className="w-3.5 h-3.5 text-[#3568c8]" />
+              <div className="flex items-center gap-1.5 font-semibold text-[#17191c] dark:text-[#f2f4f6]">
+                <Code2 className="w-3.5 h-3.5 text-[#3568c8] dark:text-[#60a5fa]" />
                 <span>Executed SQL Statement</span>
               </div>
               <button
                 type="button"
                 onClick={handleCopySQL}
-                className="flex items-center gap-1 text-[11px] text-[#858c89] hover:text-[#17191c] transition-colors cursor-pointer"
+                className="flex items-center gap-1 text-[11px] text-[#858c89] dark:text-[#9ca5af] hover:text-[#17191c] dark:hover:text-[#f2f4f6] transition-colors cursor-pointer"
               >
                 {copiedSQL ? (
                   <>
-                    <Check className="w-3 h-3 text-[#18864b]" />
-                    <span className="text-[#18864b]">Copied</span>
+                    <Check className="w-3 h-3 text-[#18864b] dark:text-[#34d399]" />
+                    <span className="text-[#18864b] dark:text-[#34d399]">Copied</span>
                   </>
                 ) : (
                   <>
@@ -220,7 +220,7 @@ export default function EvidencePanel({
                 )}
               </button>
             </div>
-            <pre className="p-3 rounded-lg bg-[#17191c] text-[#a6e6d1] font-mono text-[11px] overflow-x-auto leading-relaxed">
+            <pre className="p-3 rounded-lg bg-[#0c0e10] text-[#34d399] border border-[#20252b] font-mono text-[11px] overflow-x-auto leading-relaxed">
               {evidence.sql_query || "/* No SQL statement */"}
             </pre>
           </div>

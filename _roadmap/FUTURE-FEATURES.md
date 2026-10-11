@@ -143,16 +143,16 @@ Any question can reference these by name.
 
 ## 4. Query Intelligence & AI Agents
     
-### 4.1 — Multi-Turn Conversation Memory
+### 4.1 — Multi-Turn Conversation Memory `[COMPLETED]`
 **What:** The AI remembers previous questions in the same conversation.
 "What about last year?" refers to whatever was asked before.
 **Why:** Natural conversation flow.
 **Plugs into:** `QueryState` — add `conversation_history: list[dict]`. Pass last N messages to SQL gen node.
 **Effort:** M
 
-### 4.2 — SQL Self-Correction / Retry
-**What:** If SQL execution fails (e.g., column not found), the agent retries with the error as context.
-**Plugs into:** Add a retry edge in LangGraph after `execute_node` fails
+### 4.2 — SQL Self-Correction / Retry `[COMPLETED]`
+**What:** If SQL execution fails (e.g., column not found, syntax error, grouping mismatch), the agent automatically retries with the exact database error as context.
+**Plugs into:** LangGraph conditional edge `execute` → `sql_gen` (up to 2 retry attempts). Automatically feeds failed query and execution error back into `sql_gen_node` prompt for iterative self-healing.
 **Effort:** S
 
 ### 4.3 — Query Decomposition for Complex Questions
@@ -278,9 +278,9 @@ Future similar questions retrieve these examples first.
 **Plugs into:** Frontend `ChartRenderer` — add a toolbar with chart type picker
 **Effort:** M
 
-### 6.7 — Chart Export (PNG / SVG / CSV)
-**What:** Export any chart as image or the underlying data as CSV.
-**Plugs into:** ECharts has built-in export. Add a button.
+### 6.7 — Chart Export (PNG / SVG / CSV) `[COMPLETED]`
+**What:** Export any chart as high-resolution image (PNG / SVG) or export the underlying query dataset as CSV / clipboard TSV.
+**Plugs into:** Frontend `ChartRenderer.tsx` — added unified Export dropdown menu (Export CSV, Download PNG, Download SVG, Copy Table Data) plus quick "Download CSV" link in table footer.
 **Effort:** S
 
 ---
@@ -431,9 +431,9 @@ AI runs automatically and sends a report.
 
 ## 12. Observability & Evaluation
 
-### 12.1 — LangSmith Integration (Agent Tracing)
+### 12.1 — LangSmith Integration (Agent Tracing) `[COMPLETED]`
 **What:** Every LangGraph run is traced in LangSmith for debugging and evaluation.
-**Plugs into:** Set `LANGCHAIN_TRACING_V2=true` in env. Zero code changes needed.
+**Plugs into:** Configured in `app/config.py` and `conversations.py`. Add `LANGCHAIN_TRACING_V2=true` and `LANGCHAIN_API_KEY` to `.env`. Automatic run naming, tags (`askit`, `async_query`, `sync_query`, `target:db/file`), and metadata (`job_id`, `conversation_id`, `user_id`, `dataset_id`, `source_id`).
 **Effort:** S
 
 ### 12.2 — SQL Accuracy Evaluation Suite
@@ -501,8 +501,9 @@ AI runs automatically and sends a report.
 **Plugs into:** Frontend sends a new query: `"Why is [x] [value]?"`. Runs full agent.
 **Effort:** S
 
-### 14.3 — Dark Mode
-**Plugs into:** Tailwind CSS `dark:` classes. Add a theme toggle.
+### 14.3 — Dark Mode `[COMPLETED]`
+**What:** Comprehensive system-wide dark mode with WCAG AAA high-contrast obsidian & emerald palette.
+**Plugs into:** Tailwind CSS v4 `@custom-variant dark (&:where(.dark, .dark *));`, persistent `ThemeProvider` + `ThemeToggle` component, zero-FOUT anti-flash inline script. Fully implemented across Landing page, Auth flow, Dashboard, Workspace, Chat conversations, SQL inspector, Data Profiler, Semantic Dictionary, ECharts dynamic theme switching, and all Modals.
 **Effort:** S
 
 ### 14.4 — Mobile-Responsive Layout

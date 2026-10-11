@@ -40,6 +40,10 @@ tags_metadata = [
 async def lifespan(app: FastAPI):
     """Graceful lifespan startup and shutdown handler."""
     logger.info("Starting AskIt backend...")
+    if settings.LANGCHAIN_TRACING_V2:
+        logger.info(f"LangSmith Tracing: ENABLED (Project: '{settings.LANGCHAIN_PROJECT}')")
+    else:
+        logger.info("LangSmith Tracing: DISABLED")
     try:
         yield
     except (asyncio.CancelledError, KeyboardInterrupt):
