@@ -373,16 +373,75 @@ export default function ChartRenderer({
   );
 }
 
+/**
+ * Smart formatting for dates, times, Excel timestamps, numbers, and composite labels
+ */
+export function formatDataLabel(val: unknown, isFull = false): string {
+  if (val === null || val === undefined) return "—";
+  const str = String(val).trim();
+  if (!str) return "—";
+
+  // 1. Detect Excel epoch time (1899-12-30, 1899-12-31, 1900-01-01)
+  // Matches "1899-12-31T07:30:00", "1899-12-31 07:30:00", "1899-12-31T07:30:00.000Z"
+  const excelEpochMatch = str.match(/^(?:1899-12-3[01]|1900-01-0[01])[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?/i);
+  if (excelEpochMatch) {
+    const hours = parseInt(excelEpochMatch[1], 10);
+    const mins = excelEpochMatch[2];
+    const ampm = hours >= 12 ? "PM" : "AM";
+    const h12 = hours % 12 === 0 ? 12 : hours % 12;
+    return `${h12}:${mins} ${ampm}`;
+  }
+
+  // 2. Pure Time string (e.g., "07:30:00", "07:30", "15:45:00")
+  const pureTimeMatch = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  if (pureTimeMatch) {
+    const hours = parseInt(pureTimeMatch[1], 10);
+    const mins = pureTimeMatch[2];
+    const ampm = hours >= 12 ? "PM" : "AM";
+    const h12 = hours % 12 === 0 ? 12 : hours % 12;
+    return `${h12}:${mins} ${ampm}`;
+  }
+
+  // 3. ISO Date / Datetime string (e.g., "2026-10-08", "2026-10-08T07:30:00", "2026-10-08 15:30:00")
+  const isoDateMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?/i);
+  if (isoDateMatch) {
+    const year = parseInt(isoDateMatch[1], 10);
+    if (year > 1950 && year < 2100) {
+      const month = parseInt(isoDateMatch[2], 10) - 1;
+      const day = parseInt(isoDateMatch[3], 10);
+      const hasTime = isoDateMatch[4] !== undefined;
+
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const monthStr = monthNames[month] || `M${month + 1}`;
+
+      if (hasTime) {
+        const hours = parseInt(isoDateMatch[4], 10);
+        const mins = isoDateMatch[5];
+        const ampm = hours >= 12 ? "PM" : "AM";
+        const h12 = hours % 12 === 0 ? 12 : hours % 12;
+        // If midnight or 00:00:00, show only date
+        if (hours === 0 && parseInt(mins, 10) === 0 && (!isoDateMatch[6] || parseInt(isoDateMatch[6], 10) === 0)) {
+          return isFull ? `${monthStr} ${day}, ${year}` : `${monthStr} ${day}`;
+        }
+        return isFull
+          ? `${monthStr} ${day}, ${year} • ${h12}:${mins} ${ampm}`
+          : `${monthStr} ${day} • ${h12}:${mins} ${ampm}`;
+      }
+
+      return isFull ? `${monthStr} ${day}, ${year}` : `${monthStr} ${day}`;
+    }
+  }
+
+  // 4. Default string formatting: avoid slicing in the middle of short words
+  if (!isFull && str.length > 22) {
+    return `${str.slice(0, 19)}…`;
+  }
+  return str;
+}
+
 function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[], isDark = false) {
   const xKey = spec.x || Object.keys(rows[0])[0];
   const yKey = (Array.isArray(spec.y) ? spec.y[0] : spec.y) || Object.keys(rows[0])[1];
-
-  const xData = rows.map((r) => String(r[xKey] ?? ""));
-  const yData = rows.map((r) => {
-    const val = r[yKey];
-    const num = Number(val);
-    return isNaN(num) ? 0 : num;
-  });
 
   // Base tooltip styling
   const tooltipStyle = {
@@ -390,16 +449,16 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[], is
     borderColor: isDark ? "#2c333b" : "#e6e8e7",
     borderWidth: 1,
     textStyle: { color: isDark ? "#f2f4f6" : "#17191c", fontSize: 12 },
-    padding: [8, 12],
+    padding: [10, 14],
     borderRadius: 8,
     shadowBlur: 10,
     shadowColor: isDark ? "rgba(0, 0, 0, 0.4)" : "rgba(0, 0, 0, 0.08)",
   };
 
-  // 1. Pie / Donut Chart (Side-by-side layout: donut on left, ranked legend on right)
+  // 1. Pie / Donut Chart
   if (spec.type === "pie") {
     const pieData = rows.map((r) => ({
-      name: String(r[xKey] ?? ""),
+      name: formatDataLabel(r[xKey], true),
       value: Number(r[yKey] ?? 0),
     }));
 
@@ -439,9 +498,7 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[], is
             borderColor: isDark ? "#121518" : "#fff",
             borderWidth: 2,
           },
-          label: {
-            show: false,
-          },
+          label: { show: false },
           emphasis: {
             label: {
               show: true,
@@ -458,20 +515,43 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[], is
 
   // 2. Line / Trend Chart
   if (spec.type === "line") {
+    const rawX = rows.map((r) => String(r[xKey] ?? ""));
+    const xData = rows.map((r) => formatDataLabel(r[xKey]));
+    const yData = rows.map((r) => {
+      const val = r[yKey];
+      const num = Number(val);
+      return isNaN(num) ? 0 : num;
+    });
+
     const isLargeLine = rows.length > 25;
     const lineZoomEnd = Math.min(100, Math.max(10, Math.round((25 / rows.length) * 100)));
+
     return {
       color: ["#10a37f"],
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "line", lineStyle: { color: isDark ? "#2c333b" : "#d4d8d6", type: "dashed" } },
         ...tooltipStyle,
+        formatter: (params: unknown) => {
+          const list = Array.isArray(params) ? params : [params];
+          const item = list[0] as any;
+          if (!item) return "";
+          const titleColor = isDark ? "#f2f4f6" : "#17191c";
+          const subtitleColor = isDark ? "#9ca5af" : "#5f6663";
+          const rowIndex = item.dataIndex;
+          const fullLabel = formatDataLabel(rawX[rowIndex], true);
+          return `<div style="font-weight:600;font-size:12px;color:${titleColor};margin-bottom:4px;">${fullLabel}</div>
+                  <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:${subtitleColor};">
+                    <span style="width:8px;height:8px;border-radius:50%;background:#10a37f;display:inline-block;"></span>
+                    <span>${spec.y_label || yKey.replace(/_/g, " ")}: <b style="color:${titleColor};">${Number(item.value).toLocaleString()}</b></span>
+                  </div>`;
+        },
       },
       grid: {
         left: "3%",
-        right: "4%",
-        bottom: isLargeLine ? 48 : "8%",
-        top: 24,
+        right: "3%",
+        bottom: isLargeLine ? 54 : 44,
+        top: 36,
         containLabel: true,
       },
       dataZoom: isLargeLine
@@ -495,19 +575,25 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[], is
         type: "category",
         boundaryGap: false,
         data: xData,
+        name: spec.x_label || xKey.replace(/_/g, " "),
+        nameLocation: "middle",
+        nameGap: 30,
+        nameTextStyle: { color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11, fontWeight: 500 },
         axisLine: { lineStyle: { color: isDark ? "#20252b" : "#e6e8e7" } },
         axisLabel: {
           color: isDark ? "#9ca5af" : "#858c89",
           fontSize: 11,
-          formatter: (val: string) => (val && val.length > 15 ? `${val.slice(0, 13)}…` : val),
+          rotate: isLargeLine ? 28 : 0,
         },
-        name: spec.x_label || undefined,
       },
       yAxis: {
         type: "value",
+        name: spec.y_label || yKey.replace(/_/g, " "),
+        nameLocation: "end",
+        nameGap: 14,
+        nameTextStyle: { align: "left", padding: [0, 0, 6, -6], color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11, fontWeight: 500 },
         splitLine: { lineStyle: { color: isDark ? "#1c2127" : "#f1f3f2" } },
         axisLabel: { color: isDark ? "#9ca5af" : "#858c89", fontSize: 11 },
-        name: spec.y_label || undefined,
       },
       series: [
         {
@@ -544,27 +630,33 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[], is
       tooltip: {
         trigger: "item",
         formatter: (params: { data: number[] }) =>
-          `${spec.x_label || xKey}: <b>${params.data[0]}</b><br/>${spec.y_label || yKey}: <b>${params.data[1]}</b>`,
+          `${spec.x_label || xKey.replace(/_/g, " ")}: <b>${params.data[0]}</b><br/>${spec.y_label || yKey.replace(/_/g, " ")}: <b>${params.data[1]}</b>`,
         ...tooltipStyle,
       },
       grid: {
         left: "3%",
-        right: "4%",
-        bottom: "6%",
-        top: "8%",
+        right: "3%",
+        bottom: 44,
+        top: 36,
         containLabel: true,
       },
       xAxis: {
         type: "value",
+        name: spec.x_label || xKey.replace(/_/g, " "),
+        nameLocation: "middle",
+        nameGap: 28,
+        nameTextStyle: { color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11, fontWeight: 500 },
         splitLine: { lineStyle: { color: isDark ? "#1c2127" : "#f1f3f2" } },
         axisLabel: { color: isDark ? "#9ca5af" : "#858c89", fontSize: 11 },
-        name: spec.x_label || xKey,
       },
       yAxis: {
         type: "value",
+        name: spec.y_label || yKey.replace(/_/g, " "),
+        nameLocation: "end",
+        nameGap: 14,
+        nameTextStyle: { align: "left", padding: [0, 0, 6, -6], color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11, fontWeight: 500 },
         splitLine: { lineStyle: { color: isDark ? "#1c2127" : "#f1f3f2" } },
         axisLabel: { color: isDark ? "#9ca5af" : "#858c89", fontSize: 11 },
-        name: spec.y_label || yKey,
       },
       series: [
         {
@@ -577,34 +669,218 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[], is
     };
   }
 
-  // 4. Default: Bar Chart
+  // 4. Default / Bar Chart (Grouped Multi-Series or Clean Single-Series)
+  const rawXValues = rows.map((r) => String(r[xKey] ?? ""));
+  const hasDuplicateX = new Set(rawXValues).size < rows.length;
+
+  // Auto-detect series grouping column if not explicitly given in spec
+  let seriesKey = spec.series;
+  if (!seriesKey && hasDuplicateX && rows.length > 0) {
+    const candidateKeys = Object.keys(rows[0]).filter(
+      (k) => k !== xKey && k !== yKey && typeof rows[0][k] === "string"
+    );
+    for (const cand of candidateKeys) {
+      const distinctVals = new Set(rows.map((r) => String(r[cand] ?? "")));
+      if (distinctVals.size > 1 && distinctVals.size <= 8) {
+        seriesKey = cand;
+        break;
+      }
+    }
+  }
+
+  const isGrouped = Boolean(
+    seriesKey &&
+    seriesKey !== xKey &&
+    seriesKey !== yKey &&
+    new Set(rows.map((r) => String(r[seriesKey!] ?? ""))).size > 1
+  );
+
+  if (isGrouped && seriesKey) {
+    // ── Grouped Multi-Series Bar Chart ───────────────────────────────────────
+    const uniqueRawX = Array.from(new Set(rawXValues));
+    const uniqueCategories = uniqueRawX.map((x) => formatDataLabel(x));
+    const uniqueSeries = Array.from(
+      new Set(rows.map((r) => String(r[seriesKey!] ?? "")))
+    ).filter(Boolean);
+
+    const isRotated = uniqueCategories.some((c) => c.length > 8) || uniqueCategories.length > 8;
+
+    const seriesList = uniqueSeries.map((sName, sIdx) => {
+      const color = MODERN_PALETTE[sIdx % MODERN_PALETTE.length];
+      const data = uniqueRawX.map((xVal) => {
+        const match = rows.find(
+          (r) => String(r[xKey] ?? "") === xVal && String(r[seriesKey!] ?? "") === sName
+        );
+        if (!match) return 0;
+        const num = Number(match[yKey]);
+        return isNaN(num) ? 0 : num;
+      });
+
+      return {
+        name: formatDataLabel(sName, true),
+        type: "bar" as const,
+        data,
+        barMaxWidth: 30,
+        itemStyle: {
+          borderRadius: [4, 4, 0, 0],
+          color,
+        },
+      };
+    });
+
+    return {
+      color: MODERN_PALETTE,
+      legend: {
+        show: true,
+        top: 2,
+        right: "3%",
+        type: "scroll",
+        icon: "circle",
+        itemWidth: 8,
+        itemHeight: 8,
+        itemGap: 12,
+        textStyle: { color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11 },
+      },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow", shadowStyle: { color: isDark ? "rgba(255,255,255,0.03)" : "rgba(16, 163, 127, 0.05)" } },
+        ...tooltipStyle,
+        formatter: (params: unknown) => {
+          const list = Array.isArray(params) ? params : [params];
+          if (list.length === 0) return "";
+          const catIndex = (list[0] as any)?.dataIndex ?? 0;
+          const fullCat = formatDataLabel(uniqueRawX[catIndex], true);
+          const titleColor = isDark ? "#f2f4f6" : "#17191c";
+          const subtitleColor = isDark ? "#9ca5af" : "#5f6663";
+
+          const rowsHtml = list
+            .filter((item: any) => item.value !== undefined && item.value !== null)
+            .map((item: any) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12px;margin-top:3px;">
+                <div style="display:flex;align-items:center;gap:6px;color:${subtitleColor};">
+                  <span style="width:8px;height:8px;border-radius:50%;background:${item.color};display:inline-block;"></span>
+                  <span>${item.seriesName}</span>
+                </div>
+                <b style="color:${titleColor};">${Number(item.value).toLocaleString()}</b>
+              </div>
+            `)
+            .join("");
+
+          return `
+            <div style="font-weight:600;font-size:12px;color:${titleColor};margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid ${isDark ? "#2c333b" : "#e6e8e7"};">
+              ${fullCat}
+            </div>
+            ${rowsHtml}
+          `;
+        },
+      },
+      grid: {
+        left: "2%",
+        right: "3%",
+        top: 44,
+        bottom: isRotated ? 60 : 40,
+        containLabel: true,
+      },
+      xAxis: {
+        type: "category",
+        data: uniqueCategories,
+        axisLine: { lineStyle: { color: isDark ? "#20252b" : "#e6e8e7" } },
+        axisTick: { alignWithLabel: true },
+        axisLabel: {
+          color: isDark ? "#9ca5af" : "#5f6663",
+          fontSize: 11,
+          rotate: isRotated ? 28 : 0,
+          interval: 0,
+          align: isRotated ? "right" : "center",
+          verticalAlign: "top",
+        },
+        name: spec.x_label || xKey.replace(/_/g, " "),
+        nameLocation: "middle",
+        nameGap: isRotated ? 42 : 26,
+        nameTextStyle: { color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11, fontWeight: 500 },
+      },
+      yAxis: {
+        type: "value",
+        name: spec.y_label || yKey.replace(/_/g, " "),
+        nameLocation: "end",
+        nameGap: 14,
+        nameTextStyle: { align: "left", padding: [0, 0, 6, -6], color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11, fontWeight: 500 },
+        splitLine: { lineStyle: { color: isDark ? "#1c2127" : "#f1f3f2" } },
+        axisLabel: { color: isDark ? "#9ca5af" : "#858c89", fontSize: 11 },
+      },
+      series: seriesList,
+    };
+  }
+
+  // ── Single-Series Bar Chart with Smart Disambiguation & Formatting ──────────
+  const otherCols = Object.keys(rows[0]).filter((k) => k !== xKey && k !== yKey);
+  const formattedX = rows.map((r) => {
+    const mainVal = formatDataLabel(r[xKey]);
+    if (hasDuplicateX && otherCols.length > 0) {
+      const extraVal = formatDataLabel(r[otherCols[0]]);
+      return `${extraVal} • ${mainVal}`;
+    }
+    return mainVal;
+  });
+
+  const yData = rows.map((r) => {
+    const val = r[yKey];
+    const num = Number(val);
+    return isNaN(num) ? 0 : num;
+  });
+
   const isLargeSet = rows.length > 14;
+  const isRotated = isLargeSet || formattedX.some((x) => x.length > 8);
   const zoomEnd = Math.min(100, Math.max(10, Math.round((14 / rows.length) * 100)));
 
   return {
     color: ["#10a37f"],
     tooltip: {
       trigger: "axis",
-      axisPointer: { type: "shadow", shadowStyle: { color: "rgba(16, 163, 127, 0.05)" } },
+      axisPointer: { type: "shadow", shadowStyle: { color: isDark ? "rgba(255,255,255,0.03)" : "rgba(16, 163, 127, 0.05)" } },
       ...tooltipStyle,
       formatter: (params: unknown) => {
         const list = Array.isArray(params) ? params : [params];
-        const item = list[0] as { name?: string; seriesName?: string; value?: unknown } | undefined;
+        const item = list[0] as any;
         if (!item) return "";
+        const rowIndex = item.dataIndex ?? 0;
+        const row = rows[rowIndex] || {};
         const titleColor = isDark ? "#f2f4f6" : "#17191c";
         const subtitleColor = isDark ? "#9ca5af" : "#5f6663";
-        return `<div style="font-weight:600;font-size:12px;color:${titleColor};margin-bottom:4px;">${item.name || ""}</div>
-                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:${subtitleColor};">
-                  <span style="width:8px;height:8px;border-radius:50%;background:#10a37f;display:inline-block;"></span>
-                  <span>${item.seriesName || yKey}: <b style="color:${titleColor};">${Number(item.value).toLocaleString()}</b></span>
-                </div>`;
+
+        // Display all key dimensions in the tooltip
+        const detailRows = Object.entries(row)
+          .filter(([k]) => k !== yKey)
+          .map(
+            ([k, v]) => `
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:11px;color:${subtitleColor};margin-top:2px;">
+              <span>${k.replace(/_/g, " ")}:</span>
+              <span style="color:${titleColor};font-weight:500;">${formatDataLabel(v, true)}</span>
+            </div>
+          `
+          )
+          .join("");
+
+        return `
+          <div style="font-weight:600;font-size:12px;color:${titleColor};margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid ${isDark ? "#2c333b" : "#e6e8e7"};">
+            ${item.name || ""}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:${subtitleColor};margin-bottom:3px;">
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#10a37f;display:inline-block;"></span>
+              <span>${spec.y_label || yKey.replace(/_/g, " ")}:</span>
+            </span>
+            <b style="color:${titleColor};">${Number(item.value).toLocaleString()}</b>
+          </div>
+          ${detailRows}
+        `;
       },
     },
     grid: {
-      left: "3%",
-      right: "4%",
-      bottom: isLargeSet ? 52 : (xData.some((x) => x.length > 8) ? 40 : 20),
-      top: 24,
+      left: "2%",
+      right: "3%",
+      bottom: isLargeSet ? 58 : isRotated ? 54 : 36,
+      top: 38,
       containLabel: true,
     },
     dataZoom: isLargeSet
@@ -632,33 +908,37 @@ function buildEChartsOption(spec: ChartSpec, rows: Record<string, unknown>[], is
       : undefined,
     xAxis: {
       type: "category",
-      data: xData,
+      data: formattedX,
       axisLine: { lineStyle: { color: isDark ? "#20252b" : "#e6e8e7" } },
       axisTick: { alignWithLabel: true },
       axisLabel: {
         color: isDark ? "#9ca5af" : "#5f6663",
         fontSize: 11,
-        rotate: isLargeSet || xData.some((x) => x.length > 8) ? 32 : 0,
+        rotate: isRotated ? 28 : 0,
         interval: 0,
-        formatter: (val: string) => {
-          if (!val) return "";
-          return val.length > 15 ? `${val.slice(0, 13)}…` : val;
-        },
+        align: isRotated ? "right" : "center",
+        verticalAlign: "top",
       },
-      name: spec.x_label || undefined,
+      name: spec.x_label || xKey.replace(/_/g, " "),
+      nameLocation: "middle",
+      nameGap: isRotated ? 42 : 26,
+      nameTextStyle: { color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11, fontWeight: 500 },
     },
     yAxis: {
       type: "value",
+      name: spec.y_label || yKey.replace(/_/g, " "),
+      nameLocation: "end",
+      nameGap: 14,
+      nameTextStyle: { align: "left", padding: [0, 0, 6, -6], color: isDark ? "#9ca5af" : "#5f6663", fontSize: 11, fontWeight: 500 },
       splitLine: { lineStyle: { color: isDark ? "#1c2127" : "#f1f3f2" } },
       axisLabel: { color: isDark ? "#9ca5af" : "#858c89", fontSize: 11 },
-      name: spec.y_label || undefined,
     },
     series: [
       {
         name: yKey,
         type: "bar",
         data: yData,
-        barMaxWidth: 40,
+        barMaxWidth: 38,
         itemStyle: {
           borderRadius: [5, 5, 0, 0],
           color: {
@@ -706,7 +986,7 @@ function DataTable({
                 {cols.map((c) => (
                   <td key={c} className="py-2.5 px-4 text-[#17191c] dark:text-[#f2f4f6] whitespace-nowrap">
                     {row[c] !== null && row[c] !== undefined
-                      ? String(row[c])
+                      ? formatDataLabel(row[c], true)
                       : "—"}
                   </td>
                 ))}

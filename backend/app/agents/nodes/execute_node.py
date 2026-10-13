@@ -16,11 +16,18 @@ sql_guard = SQLGuard()
 
 
 def _sanitize_row_value(val: Any) -> Any:
-    """Convert DB types (Date, Timestamp, Decimal, NaN, bytes) to standard JSON serializable types."""
+    """Convert DB types (Date, Timestamp, Time, Decimal, NaN, bytes) to standard JSON serializable types."""
     if val is None:
         return None
-    if isinstance(val, (datetime.date, datetime.datetime)):
+    if isinstance(val, datetime.datetime):
+        # Excel time-only column artifact (epoch 1899-12-30 or 1899-12-31 or 1900-01-01)
+        if val.year in (1899, 1900):
+            return val.strftime("%H:%M:%S")
         return val.isoformat()
+    if isinstance(val, datetime.date):
+        return val.isoformat()
+    if isinstance(val, datetime.time):
+        return val.strftime("%H:%M:%S")
     if isinstance(val, Decimal):
         return float(val)
     if isinstance(val, bytes):

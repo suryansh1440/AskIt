@@ -290,7 +290,7 @@ function WorkspaceDatasetContent() {
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-[#5f6663] gap-2">
+      <div className="flex-1 flex flex-col items-center justify-center text-[#5f6663] dark:text-[#9ca5af] gap-2">
         <Loader2 className="w-4 h-4 animate-spin text-[#10a37f]" />
         <span className="text-xs">Loading Workspace...</span>
       </div>
@@ -348,7 +348,7 @@ export default function WorkspacePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex-1 flex items-center justify-center text-[#5f6663] text-xs">
+        <div className="flex-1 flex items-center justify-center text-[#5f6663] dark:text-[#9ca5af] text-xs">
           <Loader2 className="w-4 h-4 animate-spin text-[#10a37f] mr-2" />
           <span>Loading dataset...</span>
         </div>

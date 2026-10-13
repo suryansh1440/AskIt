@@ -121,7 +121,7 @@ export default function DatabaseSchemaView({
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-xs text-[#858c89] gap-2.5 h-full">
+      <div className="flex-1 flex flex-col items-center justify-center text-xs text-[#858c89] dark:text-[#9ca5af] gap-2.5 h-full">
         <Loader2 className="w-6 h-6 animate-spin text-[#10a37f]" />
         <span>Introspecting live database catalog...</span>
       </div>
@@ -131,16 +131,16 @@ export default function DatabaseSchemaView({
   if (error || !source) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full">
-        <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center mb-3">
           <AlertCircle className="w-6 h-6" />
         </div>
-        <h3 className="text-sm font-semibold text-[#17191c] mb-1">
+        <h3 className="text-sm font-semibold text-[#17191c] dark:text-[#f2f4f6] mb-1">
           Unable to inspect database schema
         </h3>
-        <p className="text-xs text-[#858c89] max-w-md mb-4">{error || "Database details not found."}</p>
+        <p className="text-xs text-[#858c89] dark:text-[#9ca5af] max-w-md mb-4">{error || "Database details not found."}</p>
         <button
           onClick={loadData}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f7f8f8] hover:bg-[#e6e8e7] text-xs font-medium text-[#17191c] border border-[#e6e8e7] transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f7f8f8] dark:bg-[#161a1f] hover:bg-[#e6e8e7] dark:hover:bg-[#20252b] text-xs font-medium text-[#17191c] dark:text-[#f2f4f6] border border-[#e6e8e7] dark:border-[#20252b] transition cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Retry Introspection</span>

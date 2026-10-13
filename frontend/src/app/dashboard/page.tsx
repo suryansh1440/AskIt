@@ -217,12 +217,12 @@ export default function DashboardPage() {
 
   if (authLoading || !user) {
     return (
-      <main className="min-h-screen bg-[#f7f8f8] flex flex-col items-center justify-center text-[#5f6663]">
+      <main className="min-h-screen bg-[#f7f8f8] dark:bg-[#0c0e10] flex flex-col items-center justify-center text-[#5f6663] dark:text-[#9ca5af] transition-colors">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#cfe7da] shadow-2xs flex items-center justify-center bg-white">
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#cfe7da] dark:border-[#20252b] shadow-2xs flex items-center justify-center bg-white dark:bg-[#121518]">
             <AskItLogo variant="icon" size={36} className="w-full h-full object-cover" />
           </div>
-          <div className="flex items-center gap-2 text-xs text-[#5f6663]">
+          <div className="flex items-center gap-2 text-xs text-[#5f6663] dark:text-[#9ca5af]">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#10a37f]" />
             <span>Loading Dashboard...</span>
           </div>

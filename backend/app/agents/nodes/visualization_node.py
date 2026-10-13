@@ -14,7 +14,9 @@ choose the optimal chart type and generate a precise JSON chart specification.
 
 CHART SELECTION RULES:
 1. "bar": Best for comparing categorical groupings or rankings (e.g., revenue by country, customer count by city).
+   - If the data has two categorical dimensions (e.g., Exam Type + Time Slot, or Date + Region) and a numeric metric, choose the primary time or category for "x", and specify the secondary category column in "series" for grouped multi-series bars!
 2. "line": Best for time-series trends over dates or years (e.g., monthly sales, signups over time).
+   - Can use "series" to plot multiple lines across categories.
 3. "pie": Best for proportional composition when there are 7 or fewer distinct categories summing to a whole (e.g., share by plan).
 4. "scatter": Best for correlation between two continuous numeric metrics (e.g., age vs spending).
 5. "table": Use when the result has many unaggregated columns, free-form text, or doesn't fit standard charts.
@@ -25,7 +27,7 @@ Return ONLY a valid JSON object matching this schema:
   "type": "bar" | "line" | "pie" | "scatter" | "table",
   "x": "exact_column_name_for_x_axis",
   "y": "exact_column_name_for_y_axis",
-  "series": null,
+  "series": "exact_column_name_for_grouping_or_null",
   "title": "Clear concise chart title",
   "description": "One sharp sentence summarizing the key insight or highest/lowest performer from the data",
   "x_label": "X Axis Label",
